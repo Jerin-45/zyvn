@@ -1,7 +1,7 @@
 import { useMemo, useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Search, SlidersHorizontal, X } from "lucide-react";
-import { PRODUCT_CATEGORIES, products } from "../data/products";
+import { Search, SlidersHorizontal, X, Loader2 } from "lucide-react";
+import { useStoreData } from "../context/StoreDataContext";
 import { ProductCard } from "../components/ProductCard";
 import { RevealOnScroll } from "../components/RevealOnScroll";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
@@ -9,27 +9,29 @@ import { useDocumentTitle } from "../hooks/useDocumentTitle";
 export function ShopPage() {
   useDocumentTitle(
     "Shop Footwear",
-    "Browse the ZYVN footwear catalogue — Chelsea boots, casual sneakers, and upcoming releases."
+    "Browse the ZYVN footwear catalogue — Chelsea boots, casual sneakers, and seasonal releases."
   );
+
+  const { products, categoryNames, loadingProducts, isFirebaseConfigured } =
+    useStoreData();
 
   const [searchParams, setSearchParams] = useSearchParams();
   const initialCategory = searchParams.get("category");
-  const validInitialCategory = PRODUCT_CATEGORIES.includes(initialCategory)
-    ? initialCategory
-    : "All Products";
 
-  const [selectedCategory, setSelectedCategory] = useState(validInitialCategory);
+  const [selectedCategory, setSelectedCategory] = useState(
+    initialCategory || "All Products"
+  );
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("featured");
 
   useEffect(() => {
     const paramCat = searchParams.get("category");
-    if (paramCat && PRODUCT_CATEGORIES.includes(paramCat)) {
+    if (paramCat && categoryNames.includes(paramCat)) {
       setSelectedCategory(paramCat);
     } else if (!paramCat) {
       setSelectedCategory("All Products");
     }
-  }, [searchParams]);
+  }, [searchParams, categoryNames]);
 
   function handleCategoryChange(category) {
     setSelectedCategory(category);
@@ -43,20 +45,21 @@ export function ShopPage() {
 
   const categoryCounts = useMemo(() => {
     const counts = { "All Products": products.length };
-    PRODUCT_CATEGORIES.forEach((cat) => {
+    categoryNames.forEach((cat) => {
       if (cat !== "All Products") {
         counts[cat] = products.filter((p) => p.category === cat).length;
       }
     });
     return counts;
-  }, []);
+  }, [products, categoryNames]);
 
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
 
     const list = products.filter((product) => {
       const matchesCat =
-        selectedCategory === "All Products" || product.category === selectedCategory;
+        selectedCategory === "All Products" ||
+        product.category === selectedCategory;
       const matchesSearch =
         !q ||
         product.name.toLowerCase().includes(q) ||
@@ -77,7 +80,7 @@ export function ShopPage() {
     }
 
     return sorted;
-  }, [selectedCategory, searchQuery, sortBy]);
+  }, [products, selectedCategory, searchQuery, sortBy]);
 
   return (
     <div>
@@ -93,16 +96,19 @@ export function ShopPage() {
                 Shop Collection
               </h1>
               <p className="max-w-md text-sm leading-relaxed text-[#A1A1A1]">
-                Prices shown as placeholders until finalized. Select any silhouette to inspect sizing and enquire via WhatsApp.
+                Select any silhouette to inspect live available sizes and place an enquiry directly via WhatsApp.
               </p>
             </div>
           </header>
 
           {/* Controls: Category Filters, Search & Sort */}
           <div className="mt-8 space-y-6">
-            {/* Categories */}
-            <div className="flex flex-wrap gap-2.5" role="tablist" aria-label="Product Categories">
-              {PRODUCT_CATEGORIES.map((category) => {
+            <div
+              className="flex flex-wrap gap-2.5"
+              role="tablist"
+              aria-label="Product Categories"
+            >
+              {categoryNames.map((category) => {
                 const count = categoryCounts[category] ?? 0;
                 const isActive = selectedCategory === category;
                 const isEmpty = count === 0;
@@ -128,14 +134,13 @@ export function ShopPage() {
                         isActive ? "text-[#080808]/75" : "text-[#A1A1A1]"
                       }`}
                     >
-                      {isEmpty ? "(Coming Soon)" : `(${count})`}
+                      ({count})
                     </span>
                   </button>
                 );
               })}
             </div>
 
-            {/* Search & Sort Bar */}
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="relative flex-1 sm:max-w-sm">
                 <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#A1A1A1]" />
@@ -184,7 +189,14 @@ export function ShopPage() {
       {/* Light-Grey Product Catalogue Grid Section (#F5F5F5) */}
       <section className="bg-[#F5F5F5] py-12 text-[#111111] sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
-          {filteredProducts.length > 0 ? (
+          {loadingProducts ? (
+            <div className="flex flex-col items-center justify-center py-20 text-[#555555]">
+              <Loader2 className="h-7 w-7 animate-spin text-[#111111]" />
+              <p className="mt-3 text-xs tracking-[0.22em] uppercase">
+                Loading Footwear Collection...
+              </p>
+            </div>
+          ) : filteredProducts.length > 0 ? (
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
               {filteredProducts.map((product, index) => (
                 <RevealOnScroll key={product.id} delay={(index % 3) * 90}>
@@ -198,25 +210,33 @@ export function ShopPage() {
                 {selectedCategory}
               </p>
               <h2 className="mt-2 font-serif text-2xl text-[#111111]">
-                {categoryCounts[selectedCategory] === 0
+                {!isFirebaseConfigured
+                  ? "Firebase store database not connected yet"
+                  : products.length === 0
+                  ? "No products published yet"
+                  : categoryCounts[selectedCategory] === 0
                   ? "No products published in this category yet"
                   : "No matching footwear found"}
               </h2>
               <p className="mx-auto mt-2 max-w-md text-sm text-[#555555]">
-                {categoryCounts[selectedCategory] === 0
-                  ? `${selectedCategory} is marked for upcoming ZYVN releases. View All Products to browse currently available footwear.`
+                {!isFirebaseConfigured
+                  ? "Add your Firebase configuration to .env.local and publish products from the ZYVN Admin Dashboard."
+                  : products.length === 0
+                  ? "Products published from the ZYVN Admin Dashboard will appear here automatically."
                   : "Try clearing your search filter or switching back to All Products."}
               </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setSearchQuery("");
-                  handleCategoryChange("All Products");
-                }}
-                className="zyvn-btn mt-6 inline-flex items-center border border-[#111111] bg-[#111111] px-6 py-2.5 text-xs tracking-[0.2em] text-white uppercase hover:bg-[#2A2A2A]"
-              >
-                View All Products
-              </button>
+              {(searchQuery || selectedCategory !== "All Products") && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery("");
+                    handleCategoryChange("All Products");
+                  }}
+                  className="zyvn-btn mt-6 inline-flex items-center border border-[#111111] bg-[#111111] px-6 py-2.5 text-xs tracking-[0.2em] text-white uppercase hover:bg-[#2A2A2A]"
+                >
+                  View All Products
+                </button>
+              )}
             </div>
           )}
         </div>

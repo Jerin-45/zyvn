@@ -1,0 +1,50 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.admin == true ||
+        (
+          firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid)) &&
+          firestore.get(/databases/(default)/documents/admins/$(request.auth.uid)).data.active == true
+        )
+      );
+    }
+
+    function isValidImageUpload() {
+      return request.resource != null
+        && request.resource.size > 0
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|jpg|png|webp|avif)');
+    }
+
+    // Product images
+    match /products/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAdmin() && (request.resource == null || isValidImageUpload());
+    }
+
+    // Promotional offer banner images
+    match /offers/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAdmin() && (request.resource == null || isValidImageUpload());
+    }
+
+    // Store images
+    match /stores/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAdmin() && (request.resource == null || isValidImageUpload());
+    }
+
+    // Deny all other storage paths
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

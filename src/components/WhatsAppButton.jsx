@@ -1,25 +1,31 @@
 import { useState } from "react";
 import { MessageCircle, AlertCircle, Copy, Check } from "lucide-react";
 import { buildWhatsAppUrl } from "../utils/whatsapp";
+import { useStoreData } from "../context/StoreDataContext";
 
 /**
  * Official WhatsApp Click-to-Chat Action
  * --------------------------------------------------------------------------
- * Opens WhatsApp with a prefilled enquiry/order message when a valid business
- * number is configured in `src/config/siteConfig.js`.
- * If unconfigured, informs the user clearly and provides a Copy Message fallback
+ * Uses live Firestore `settings/public.whatsappNumber` (or custom store number).
+ * If unconfigured or blocked by size validation, informs the user clearly
  * without ever inventing a phone number.
  */
 export function WhatsAppButton({
   message,
   customNumber,
-  label = "Order / Enquire via WhatsApp",
+  label = "Order Through WhatsApp",
   variant = "primary",
   fullWidth = true,
+  disabledReason = "",
   className = "",
 }) {
   const [copied, setCopied] = useState(false);
-  const { configured, url } = buildWhatsAppUrl(message, customNumber);
+  const { publicSettings } = useStoreData();
+  const { configured, url } = buildWhatsAppUrl(
+    message,
+    customNumber,
+    publicSettings
+  );
 
   const baseStyles =
     "zyvn-btn inline-flex items-center justify-center gap-2.5 px-6 py-3.5 text-xs tracking-[0.2em] uppercase";
@@ -35,6 +41,8 @@ export function WhatsAppButton({
       "border border-[#111111] bg-transparent text-[#111111] hover:bg-[#111111] hover:text-white",
   };
 
+  const isLightVariant = variant === "lightSolid" || variant === "lightOutline";
+
   async function handleCopyMessage() {
     try {
       await navigator.clipboard.writeText(message);
@@ -43,6 +51,33 @@ export function WhatsAppButton({
     } catch {
       // Ignore clipboard permission errors
     }
+  }
+
+  if (disabledReason) {
+    return (
+      <div className={`${fullWidth ? "w-full" : ""} space-y-2 ${className}`}>
+        <button
+          type="button"
+          disabled
+          aria-disabled="true"
+          className={`${baseStyles} w-full cursor-not-allowed border opacity-75 ${
+            isLightVariant
+              ? "border-[#D4D4D4] bg-[#EFEFEF] text-[#666666]"
+              : "border-[#2a2a2a] bg-[#141414] text-[#a1a1a1]"
+          }`}
+        >
+          <MessageCircle className="h-4 w-4 stroke-[1.5]" />
+          <span>{label}</span>
+        </button>
+        <p
+          className={`text-xs ${
+            isLightVariant ? "text-[#555555]" : "text-[#C5C5C5]"
+          }`}
+        >
+          {disabledReason}
+        </p>
+      </div>
+    );
   }
 
   if (configured && url) {
@@ -60,8 +95,6 @@ export function WhatsAppButton({
       </a>
     );
   }
-
-  const isLightVariant = variant === "lightSolid" || variant === "lightOutline";
 
   return (
     <div className={`${fullWidth ? "w-full" : ""} space-y-2.5 ${className}`}>
@@ -97,11 +130,7 @@ export function WhatsAppButton({
               WhatsApp Business number is not configured yet.
             </p>
             <p>
-              To activate direct WhatsApp ordering, add your number in{" "}
-              <code className={isLightVariant ? "text-[#111111] font-medium" : "text-[#C5C5C5]"}>
-                src/config/siteConfig.js
-              </code>
-              .
+              Please contact our retail stores directly or ask an administrator to set the WhatsApp number in WhatsApp Settings.
             </p>
             <button
               type="button"

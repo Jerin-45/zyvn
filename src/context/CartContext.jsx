@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { products } from "../data/products";
+import { useStoreData } from "./StoreDataContext";
 
 const CART_STORAGE_KEY = "zyvn_shopping_bag_v1";
 
@@ -24,6 +24,7 @@ function loadStoredCart() {
 }
 
 export function CartProvider({ children }) {
+  const { products } = useStoreData();
   const [storedItems, setStoredItems] = useState(loadStoredCart);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
@@ -35,7 +36,7 @@ export function CartProvider({ children }) {
     }
   }, [storedItems]);
 
-  // Hydrate cart items with live product metadata from products.js
+  // Hydrate cart items with live published product metadata from Firestore
   const items = useMemo(() => {
     return storedItems
       .map((entry) => {
@@ -50,7 +51,7 @@ export function CartProvider({ children }) {
         };
       })
       .filter(Boolean);
-  }, [storedItems]);
+  }, [storedItems, products]);
 
   const totalQuantity = useMemo(
     () => items.reduce((sum, item) => sum + item.quantity, 0),
@@ -60,9 +61,7 @@ export function CartProvider({ children }) {
   const subtotal = useMemo(() => {
     return items.reduce((sum, item) => {
       const price =
-        typeof item.product.price === "number" &&
-        item.product.price > 0 &&
-        !item.product.isSamplePrice
+        typeof item.product.price === "number" && item.product.price > 0
           ? item.product.price
           : 0;
       return sum + price * item.quantity;
@@ -71,10 +70,7 @@ export function CartProvider({ children }) {
 
   const hasUnpricedItems = useMemo(() => {
     return items.some(
-      (item) =>
-        typeof item.product.price !== "number" ||
-        item.product.price <= 0 ||
-        item.product.isSamplePrice
+      (item) => typeof item.product.price !== "number" || item.product.price <= 0
     );
   }, [items]);
 

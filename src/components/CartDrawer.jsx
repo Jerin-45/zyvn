@@ -2,12 +2,14 @@ import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Minus, Plus, ShoppingBag, Trash2, X, ArrowRight } from "lucide-react";
 import { useCart } from "../context/CartContext";
+import { useStoreData } from "../context/StoreDataContext";
 import { ProductImage } from "./ProductImage";
 import { WhatsAppButton } from "./WhatsAppButton";
 import { formatCurrencyAmount, formatProductPrice } from "../utils/formatters";
 import { createCartOrderMessage } from "../utils/whatsapp";
 
 export function CartDrawer() {
+  const { publicSettings } = useStoreData();
   const {
     items,
     totalQuantity,
@@ -30,7 +32,12 @@ export function CartDrawer() {
 
   if (!isDrawerOpen) return null;
 
-  const whatsappMessage = createCartOrderMessage(items, subtotal, hasUnpricedItems);
+  const whatsappMessage = createCartOrderMessage(
+    items,
+    subtotal,
+    hasUnpricedItems,
+    publicSettings
+  );
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label="Shopping Bag">
@@ -83,7 +90,7 @@ export function CartDrawer() {
           ) : (
             <ul className="divide-y divide-[#1c1c1c]">
               {items.map((item) => {
-                const priceInfo = formatProductPrice(item.product);
+                const priceInfo = formatProductPrice(item.product, publicSettings);
                 return (
                   <li key={item.key} className="flex gap-4 py-5 first:pt-0">
                     <Link
@@ -174,7 +181,7 @@ export function CartDrawer() {
                 <span className="text-white">
                   {hasUnpricedItems && subtotal === 0
                     ? "To be confirmed"
-                    : formatCurrencyAmount(subtotal)}
+                    : formatCurrencyAmount(subtotal, publicSettings)}
                 </span>
               </div>
               <div className="flex items-center justify-between text-sm font-medium text-white">
@@ -182,7 +189,7 @@ export function CartDrawer() {
                 <span>
                   {hasUnpricedItems && subtotal === 0
                     ? "Price on Enquiry"
-                    : formatCurrencyAmount(subtotal)}
+                    : formatCurrencyAmount(subtotal, publicSettings)}
                 </span>
               </div>
               {hasUnpricedItems && (

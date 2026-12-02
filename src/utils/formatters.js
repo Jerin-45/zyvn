@@ -1,46 +1,56 @@
 import { siteConfig } from "../config/siteConfig";
 
 /**
- * Formats a product price cleanly using siteConfig.currency.
- * When price <= 0, returns a transparent placeholder label instead of faking a price.
+ * Formats a raw numeric amount using live settings or siteConfig defaults.
  */
-export function formatProductPrice(product) {
+export function formatCurrencyAmount(amount, currencySettings = null) {
+  const locale = currencySettings?.currencyLocale || siteConfig.currency.locale;
+  const code = currencySettings?.currencyCode || siteConfig.currency.code;
+
+  try {
+    return new Intl.NumberFormat(locale, {
+      style: "currency",
+      currency: code,
+      maximumFractionDigits: 0,
+    }).format(amount);
+  } catch {
+    const symbol = currencySettings?.currencySymbol || siteConfig.currency.symbol;
+    return `${symbol}${Number(amount || 0).toLocaleString()}`;
+  }
+}
+
+/**
+ * Formats a product selling price and optional original price.
+ */
+export function formatProductPrice(product, currencySettings = null) {
   if (!product || typeof product.price !== "number" || product.price <= 0) {
     return {
       hasRealPrice: false,
       display: "Price on Enquiry",
-      note: product?.samplePriceLabel || "Sample Placeholder — Price To Be Updated",
+      originalDisplay: null,
+      note: null,
     };
   }
 
-  const formatted = new Intl.NumberFormat(siteConfig.currency.locale, {
-    style: "currency",
-    currency: siteConfig.currency.code,
-    maximumFractionDigits: 0,
-  }).format(product.price);
+  const display = formatCurrencyAmount(product.price, currencySettings);
+  const originalDisplay =
+    typeof product.originalPrice === "number" &&
+    product.originalPrice > product.price
+      ? formatCurrencyAmount(product.originalPrice, currencySettings)
+      : null;
 
   return {
     hasRealPrice: true,
-    display: formatted,
-    note: product.isSamplePrice ? "Sample Price (Subject to Update)" : null,
+    display,
+    originalDisplay,
+    note: null,
   };
-}
-
-/**
- * Formats a raw numeric amount in the configured currency.
- */
-export function formatCurrencyAmount(amount) {
-  return new Intl.NumberFormat(siteConfig.currency.locale, {
-    style: "currency",
-    currency: siteConfig.currency.code,
-    maximumFractionDigits: 0,
-  }).format(amount);
 }
 
 /**
  * Resolves a public asset path (e.g., "/images/zyvn-boots.jpeg") against
  * Vite's configured BASE_URL so both root ("/") and subpath ("/zyvn/")
- * deployments resolve assets accurately.
+ * deployments resolve assets accurately, while leaving Firebase Storage URLs intact.
  */
 export function resolveAssetUrl(path) {
   if (!path || typeof path !== "string") return "";
@@ -54,23 +64,35 @@ export function resolveAssetUrl(path) {
 }
 
 /**
- * Normalizes product sizes so products.js can use either strings ("UK 8")
- * or objects ({ label: "UK 8", available: true }).
+ * Normalizes product sizes across string arrays or Firestore `{ size, label, stock, available }` entries.
  */
 export function normalizeSizes(sizes = []) {
   if (!Array.isArray(sizes)) return [];
   return sizes
     .map((entry) => {
       if (typeof entry === "string") {
-        return { label: entry, available: true };
+        return { label: entry, stock: null, available: true };
       }
-      if (entry && typeof entry === "object" && entry.label) {
-        return {
-          label: String(entry.label),
-          available: entry.available !== false,
-        };
+      if (entry && typeof entry === "object" && (entry.label || entry.size)) {
+        const label = String(entry.label || entry.size).trim();
+        const stock = typeof entry.stock === "number" ? entry.stock : null;
+        const available =
+          entry.available === false
+            ? false
+            : stock !== null
+            ? stock > 0
+            : true;
+        return { label, stock, available };
       }
       return null;
     })
     .filter(Boolean);
+}
+
+export function formatOfferDiscount(offer, currencySettings = null) {
+  if (!offer || !offer.discountValue) return "";
+  if (offer.discountType === "fixed") {
+    return `${formatCurrencyAmount(offer.discountValue, currencySettings)} OFF`;
+  }
+  return `${offer.discountValue}% OFF`;
 }

@@ -12,16 +12,20 @@ export function sanitizeWhatsAppNumber(rawNumber) {
 /**
  * Returns whether a valid WhatsApp business number is configured.
  */
-export function isWhatsAppConfigured(customNumber) {
-  const digits = sanitizeWhatsAppNumber(customNumber || siteConfig.whatsappNumber);
+export function isWhatsAppConfigured(customNumber, publicSettings = null) {
+  const configured =
+    customNumber || publicSettings?.whatsappNumber || siteConfig.whatsappNumber;
+  const digits = sanitizeWhatsAppNumber(configured);
   return digits.length >= 7;
 }
 
 /**
  * Builds an official WhatsApp Click-to-Chat URL (https://wa.me/<number>?text=...).
  */
-export function buildWhatsAppUrl(message, customNumber) {
-  const digits = sanitizeWhatsAppNumber(customNumber || siteConfig.whatsappNumber);
+export function buildWhatsAppUrl(message, customNumber, publicSettings = null) {
+  const raw =
+    customNumber || publicSettings?.whatsappNumber || siteConfig.whatsappNumber;
+  const digits = sanitizeWhatsAppNumber(raw);
   if (digits.length < 7) {
     return {
       configured: false,
@@ -39,24 +43,48 @@ export function buildWhatsAppUrl(message, customNumber) {
 
 /**
  * Builds the prefilled single-product WhatsApp enquiry message.
- * Includes product price ONLY if a real price (> 0 and not marked sample) is configured.
+ * Uses admin-configured template tokens `{product}`, `{size}`, `{price}` if present.
  */
-export function createProductEnquiryMessage(product, selectedSize) {
-  const sizePart = selectedSize
-    ? ` My selected size is ${selectedSize}.`
-    : " I would like to check available sizes.";
+export function createProductEnquiryMessage(
+  product,
+  selectedSize,
+  publicSettings = null
+) {
+  const priceInfo = formatProductPrice(product, publicSettings);
+  const priceText = priceInfo.hasRealPrice
+    ? priceInfo.display
+    : "To be confirmed";
+  const sizeText = selectedSize || "To be confirmed";
 
-  const priceInfo = formatProductPrice(product);
-  const includePrice = priceInfo.hasRealPrice && !product.isSamplePrice;
-  const pricePart = includePrice ? ` (Listed price: ${priceInfo.display})` : "";
+  const template = publicSettings?.orderEnquiryMessage;
+  if (template && typeof template === "string" && template.trim()) {
+    return template
+      .replace(/\{product\}/gi, product.name)
+      .replace(/\{size\}/gi, sizeText)
+      .replace(/\{price\}/gi, priceText);
+  }
 
-  return `Hello ZYVN, I am interested in ${product.name}${pricePart}.${sizePart} Please share availability and ordering details.`;
+  return [
+    "Hello ZYVN,",
+    "",
+    "I am interested in:",
+    `Product: ${product.name}`,
+    `Selected Size: ${sizeText}`,
+    `Product Price: ${priceText}`,
+    "",
+    "Please confirm availability and ordering details.",
+  ].join("\n");
 }
 
 /**
  * Builds a multi-item WhatsApp order enquiry message from the shopping cart.
  */
-export function createCartOrderMessage(items, subtotal, hasUnpricedItems) {
+export function createCartOrderMessage(
+  items,
+  subtotal,
+  hasUnpricedItems,
+  publicSettings = null
+) {
   const lines = [
     "Hello ZYVN, I would like to confirm availability and place an order for the following items:",
     "",
@@ -64,9 +92,8 @@ export function createCartOrderMessage(items, subtotal, hasUnpricedItems) {
 
   items.forEach((item, index) => {
     const sizeText = item.size ? `Size: ${item.size}` : "Size: To be confirmed";
-    const priceInfo = formatProductPrice(item.product);
-    const includePrice = priceInfo.hasRealPrice && !item.product.isSamplePrice;
-    const priceText = includePrice ? ` | ${priceInfo.display} each` : "";
+    const priceInfo = formatProductPrice(item.product, publicSettings);
+    const priceText = priceInfo.hasRealPrice ? ` | ${priceInfo.display} each` : "";
 
     lines.push(
       `${index + 1}. ${item.product.name} — Qty: ${item.quantity} | ${sizeText}${priceText}`
@@ -75,9 +102,11 @@ export function createCartOrderMessage(items, subtotal, hasUnpricedItems) {
 
   lines.push("");
   if (!hasUnpricedItems && subtotal > 0) {
-    lines.push(`Estimated Total: ${formatCurrencyAmount(subtotal)}`);
+    lines.push(
+      `Estimated Total: ${formatCurrencyAmount(subtotal, publicSettings)}`
+    );
   } else {
-    lines.push("Pricing: Please share confirmed pricing and payment/delivery details.");
+    lines.push("Pricing: Please share confirmed pricing and delivery details.");
   }
 
   lines.push("Please confirm availability and next steps.");

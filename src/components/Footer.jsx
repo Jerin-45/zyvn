@@ -2,12 +2,16 @@ import { Link } from "react-router-dom";
 import { Instagram, MessageCircle, MapPin } from "lucide-react";
 import { BrandLogo } from "./BrandLogo";
 import { siteConfig } from "../config/siteConfig";
-import { stores } from "../data/stores";
+import { useStoreData } from "../context/StoreDataContext";
 import { buildWhatsAppUrl } from "../utils/whatsapp";
 
 export function Footer() {
+  const { stores, publicSettings } = useStoreData();
   const whatsappLink = buildWhatsAppUrl(
-    "Hello ZYVN, I would like to know more about your footwear collection."
+    publicSettings.defaultEnquiryMessage ||
+      "Hello ZYVN, I would like to know more about your footwear collection.",
+    null,
+    publicSettings
   );
 
   return (
@@ -23,15 +27,15 @@ export function Footer() {
               {siteConfig.shortDescription}
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-2">
-              {siteConfig.contact.instagramUrl ? (
+              {publicSettings.instagramUrl ? (
                 <a
-                  href={siteConfig.contact.instagramUrl}
+                  href={publicSettings.instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 border border-[#262626] bg-[#141414] px-3.5 py-2 text-xs tracking-[0.16em] text-white uppercase transition-colors hover:border-[#c8bfb0] hover:text-[#c8bfb0]"
+                  className="inline-flex items-center gap-2 border border-[#262626] bg-[#141414] px-3.5 py-2 text-xs tracking-[0.16em] text-white uppercase transition-colors hover:border-[#C5C5C5] hover:text-[#C5C5C5]"
                 >
                   <Instagram className="h-3.5 w-3.5" />
-                  <span>{siteConfig.contact.instagramHandle || "Instagram"}</span>
+                  <span>{publicSettings.instagramHandle || "Instagram"}</span>
                 </a>
               ) : (
                 <span className="inline-flex items-center gap-2 border border-[#222222] bg-[#141414] px-3.5 py-2 text-xs tracking-[0.14em] text-[#a1a1a1]">
@@ -45,7 +49,7 @@ export function Footer() {
                   href={whatsappLink.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 border border-[#262626] bg-[#141414] px-3.5 py-2 text-xs tracking-[0.16em] text-white uppercase transition-colors hover:border-[#c8bfb0] hover:text-[#c8bfb0]"
+                  className="inline-flex items-center gap-2 border border-[#262626] bg-[#141414] px-3.5 py-2 text-xs tracking-[0.16em] text-white uppercase transition-colors hover:border-[#C5C5C5] hover:text-[#C5C5C5]"
                 >
                   <MessageCircle className="h-3.5 w-3.5" />
                   <span>WhatsApp</span>
@@ -108,22 +112,28 @@ export function Footer() {
               Our Stores
             </h3>
             <ul className="space-y-3 text-sm text-[#a1a1a1]">
-              {stores.map((store) => (
-                <li key={store.id} className="flex items-start gap-2">
-                  <MapPin className="mt-1 h-3.5 w-3.5 shrink-0 text-[#C5C5C5]" />
-                  <div>
-                    <Link
-                      to="/stores"
-                      className="block text-white transition-colors hover:text-[#C5C5C5]"
-                    >
-                      {store.name}
-                    </Link>
-                    <span className="text-xs text-[#a1a1a1]">
-                      {store.isPlaceholder ? "Address pending update" : store.address}
-                    </span>
-                  </div>
+              {stores.length > 0 ? (
+                stores.map((store) => (
+                  <li key={store.id} className="flex items-start gap-2">
+                    <MapPin className="mt-1 h-3.5 w-3.5 shrink-0 text-[#C5C5C5]" />
+                    <div>
+                      <Link
+                        to="/stores"
+                        className="block text-white transition-colors hover:text-[#C5C5C5]"
+                      >
+                        {store.name}
+                      </Link>
+                      <span className="text-xs text-[#a1a1a1]">
+                        {store.address || "Address pending update"}
+                      </span>
+                    </div>
+                  </li>
+                ))
+              ) : (
+                <li className="text-xs text-[#a1a1a1]">
+                  Store locations managed via ZYVN Admin.
                 </li>
-              ))}
+              )}
               <li>
                 <Link
                   to="/stores"
@@ -154,13 +164,13 @@ export function Footer() {
               <li className="pt-1 text-xs">
                 Email:{" "}
                 <span className="text-white/80">
-                  {siteConfig.contact.email || "To be updated"}
+                  {publicSettings.contactEmail || "To be updated"}
                 </span>
               </li>
               <li className="text-xs">
                 Phone:{" "}
                 <span className="text-white/80">
-                  {siteConfig.contact.phone || "To be updated"}
+                  {publicSettings.contactPhone || "To be updated"}
                 </span>
               </li>
             </ul>

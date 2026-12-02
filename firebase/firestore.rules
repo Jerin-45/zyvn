@@ -1,0 +1,86 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Verify administrator privileges strictly on the server:
+    // Either via Firebase Auth custom claim (`admin == true`) OR
+    // an active document in `/admins/{uid}` created via Firebase Console / Admin SDK.
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.admin == true ||
+        (
+          exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+          get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true
+        )
+      );
+    }
+
+    // Admin allowlist registry:
+    // Authenticated users may read ONLY their own admin record to verify role.
+    // Client writes are strictly forbidden so no user can elevate themselves.
+    match /admins/{uid} {
+      allow read: if isSignedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // Products collection:
+    // Public visitors can only read published products.
+    // Admins can read all products (including drafts/unpublished) and write.
+    match /products/{productId} {
+      allow read: if resource.data.status == 'published' || isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Categories collection:
+    // Public visitors can read categories; only admins can create/edit/delete.
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Offers collection:
+    // Public visitors can read only active or scheduled offers (never drafts or inactive).
+    // Client/public UI additionally checks startDate and expiryDate boundaries.
+    match /offers/{offerId} {
+      allow read: if (
+        resource.data.status == 'active' &&
+        (
+          !('startAt' in resource.data) || resource.data.startAt == null || request.time >= resource.data.startAt
+        ) &&
+        (
+          !('expiresAt' in resource.data) || resource.data.expiresAt == null || request.time <= resource.data.expiresAt
+        )
+      ) || isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Physical retail stores collection:
+    // Publicly readable; admin-only writes.
+    match /stores/{storeId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Business settings:
+    // `public` document (WhatsApp number, enquiry templates, currency, social links)
+    // is readable publicly; `admin` and all other settings docs are strictly admin-only.
+    match /settings/public {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /settings/{settingDoc} {
+      allow read, write: if isAdmin();
+    }
+
+    // Deny everything else by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

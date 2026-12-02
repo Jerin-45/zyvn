@@ -2,9 +2,11 @@ import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { ProductImage } from "./ProductImage";
 import { formatProductPrice, normalizeSizes } from "../utils/formatters";
+import { useStoreData } from "../context/StoreDataContext";
 
 export function ProductCard({ product, variant = "dark" }) {
-  const priceInfo = formatProductPrice(product);
+  const { publicSettings } = useStoreData();
+  const priceInfo = formatProductPrice(product, publicSettings);
   const sizes = normalizeSizes(product.sizes);
   const availableSizes = sizes.filter((s) => s.available);
   const isLight = variant === "light";
@@ -42,11 +44,6 @@ export function ProductCard({ product, variant = "dark" }) {
               New Arrival
             </span>
           )}
-          {product.isSamplePrice && (
-            <span className="border border-[#2e2e2e] bg-[#141414]/90 px-2.5 py-1 text-[10px] tracking-[0.18em] text-[#C5C5C5] uppercase backdrop-blur-sm">
-              Sample Data
-            </span>
-          )}
         </div>
       </Link>
 
@@ -74,7 +71,7 @@ export function ProductCard({ product, variant = "dark" }) {
             </Link>
           </h3>
 
-          <div className="mt-3">
+          <div className="mt-3 flex flex-wrap items-baseline gap-2.5">
             <p
               className={`text-sm font-medium tracking-wide ${
                 isLight ? "text-[#111111]" : "text-white"
@@ -82,13 +79,13 @@ export function ProductCard({ product, variant = "dark" }) {
             >
               {priceInfo.display}
             </p>
-            {priceInfo.note && (
+            {priceInfo.originalDisplay && (
               <p
-                className={`mt-0.5 text-[11px] ${
-                  isLight ? "text-[#666666]" : "text-[#A1A1A1]"
+                className={`text-xs line-through ${
+                  isLight ? "text-[#888888]" : "text-[#737373]"
                 }`}
               >
-                {priceInfo.note}
+                {priceInfo.originalDisplay}
               </p>
             )}
           </div>
@@ -119,7 +116,7 @@ export function ProductCard({ product, variant = "dark" }) {
                   isLight ? "text-[#5A5A5A]" : "text-[#A1A1A1]"
                 }`}
               >
-                To be updated — confirm via WhatsApp
+                Check availability via WhatsApp
               </span>
             )}
           </div>

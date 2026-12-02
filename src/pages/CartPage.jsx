@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowLeft, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { useCart } from "../context/CartContext";
+import { useStoreData } from "../context/StoreDataContext";
 import { ProductImage } from "../components/ProductImage";
 import { WhatsAppButton } from "../components/WhatsAppButton";
 import { CheckoutPaymentNotice } from "../components/CheckoutPaymentNotice";
@@ -18,6 +19,7 @@ export function CartPage() {
     "Review your selected ZYVN footwear and confirm your order via WhatsApp."
   );
 
+  const { publicSettings } = useStoreData();
   const {
     items,
     totalQuantity,
@@ -29,7 +31,12 @@ export function CartPage() {
     clearCart,
   } = useCart();
 
-  const whatsappMessage = createCartOrderMessage(items, subtotal, hasUnpricedItems);
+  const whatsappMessage = createCartOrderMessage(
+    items,
+    subtotal,
+    hasUnpricedItems,
+    publicSettings
+  );
 
   return (
     <div className="bg-[#080808] py-12 sm:py-16">
@@ -75,7 +82,7 @@ export function CartPage() {
             {/* Cart Items */}
             <div className="lg:col-span-7 space-y-4">
               {items.map((item) => {
-                const priceInfo = formatProductPrice(item.product);
+                const priceInfo = formatProductPrice(item.product, publicSettings);
                 const configuredSizes = normalizeSizes(item.product.sizes);
                 const availableSizes = configuredSizes.filter((s) => s.available);
 
@@ -219,7 +226,7 @@ export function CartPage() {
                     <span className="text-white">
                       {hasUnpricedItems && subtotal === 0
                         ? "To be confirmed"
-                        : formatCurrencyAmount(subtotal)}
+                        : formatCurrencyAmount(subtotal, publicSettings)}
                     </span>
                   </div>
                   <div className="flex items-center justify-between border-t border-[#222222] pt-3 text-base font-medium text-white">
@@ -227,7 +234,7 @@ export function CartPage() {
                     <span>
                       {hasUnpricedItems && subtotal === 0
                         ? "Price on Enquiry"
-                        : formatCurrencyAmount(subtotal)}
+                        : formatCurrencyAmount(subtotal, publicSettings)}
                     </span>
                   </div>
                 </div>

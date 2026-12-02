@@ -1,22 +1,35 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, MapPin, Clock, Phone, ExternalLink } from "lucide-react";
+import { ArrowRight, MapPin, Clock, Phone, ExternalLink, Loader2 } from "lucide-react";
 import { siteConfig } from "../config/siteConfig";
-import { products } from "../data/products";
-import { stores } from "../data/stores";
+import { useStoreData } from "../context/StoreDataContext";
 import { ProductImage } from "../components/ProductImage";
 import { ProductCard } from "../components/ProductCard";
 import { RevealOnScroll } from "../components/RevealOnScroll";
+import { formatOfferDiscount } from "../utils/formatters";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 
 export function HomePage() {
   useDocumentTitle(null, siteConfig.seo.defaultDescription);
 
+  const {
+    products,
+    offers,
+    stores,
+    publicSettings,
+    loadingProducts,
+    loadingStores,
+    isFirebaseConfigured,
+  } = useStoreData();
+
   const { hero, brandIntro, offersBanner } = siteConfig.homepage;
   const featuredProducts = products.filter((p) => p.featured);
   const newArrivals = products.filter((p) => p.newArrival);
 
-  const bootsProduct = products.find((p) => p.id === "zyvn-001") || products[0];
-  const sneakersProduct = products.find((p) => p.id === "zyvn-002") || products[1];
+  const heroPrimary = featuredProducts[0] || products[0] || null;
+  const heroSecondary = featuredProducts[1] || products[1] || null;
+
+  const activeFeaturedOffer =
+    offers.find((o) => o.featured) || offers[0] || null;
 
   return (
     <div>
@@ -60,47 +73,43 @@ export function HomePage() {
           {/* Campaign Imagery Showcase */}
           <div className="lg:col-span-6">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              {bootsProduct && (
-                <Link
-                  to={`/product/${bootsProduct.id}`}
-                  className="animate-zyvn-fade-in zyvn-delay-2 group relative border border-[#242424] bg-[#141414] transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-[#C5C5C5]/55 hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,0.8)]"
-                >
-                  <ProductImage
-                    src={bootsProduct.images?.[0]}
-                    alt={bootsProduct.imageAlt || bootsProduct.name}
-                    aspectClass="aspect-[4/5]"
-                    priority
-                    imgClassName="transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.035]"
-                  />
-                  <div className="flex items-center justify-between border-t border-[#1f1f1f] bg-[#0c0c0c] px-4 py-3">
-                    <span className="text-xs tracking-[0.16em] text-white uppercase">
-                      {bootsProduct.name}
-                    </span>
-                    <ArrowRight className="h-3.5 w-3.5 text-[#A1A1A1] transition-transform duration-200 group-hover:translate-x-1 group-hover:text-white" />
-                  </div>
-                </Link>
-              )}
+              <Link
+                to={heroPrimary ? `/product/${heroPrimary.id}` : "/shop"}
+                className="animate-zyvn-fade-in zyvn-delay-2 group relative border border-[#242424] bg-[#141414] transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-[#C5C5C5]/55 hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,0.8)]"
+              >
+                <ProductImage
+                  src={heroPrimary?.images?.[0] || "/images/zyvn-boots.jpeg"}
+                  alt={heroPrimary?.imageAlt || heroPrimary?.name || "ZYVN Chelsea Boots"}
+                  aspectClass="aspect-[4/5]"
+                  priority
+                  imgClassName="transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.035]"
+                />
+                <div className="flex items-center justify-between border-t border-[#1f1f1f] bg-[#0c0c0c] px-4 py-3">
+                  <span className="text-xs tracking-[0.16em] text-white uppercase">
+                    {heroPrimary?.name || "Chelsea Boots"}
+                  </span>
+                  <ArrowRight className="h-3.5 w-3.5 text-[#A1A1A1] transition-transform duration-200 group-hover:translate-x-1 group-hover:text-white" />
+                </div>
+              </Link>
 
-              {sneakersProduct && (
-                <Link
-                  to={`/product/${sneakersProduct.id}`}
-                  className="animate-zyvn-fade-in zyvn-delay-3 group relative border border-[#242424] bg-[#141414] transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-[#C5C5C5]/55 hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,0.8)] sm:mt-8"
-                >
-                  <ProductImage
-                    src={sneakersProduct.images?.[0]}
-                    alt={sneakersProduct.imageAlt || sneakersProduct.name}
-                    aspectClass="aspect-[4/5]"
-                    priority
-                    imgClassName="transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.035]"
-                  />
-                  <div className="flex items-center justify-between border-t border-[#1f1f1f] bg-[#0c0c0c] px-4 py-3">
-                    <span className="text-xs tracking-[0.16em] text-white uppercase">
-                      {sneakersProduct.name}
-                    </span>
-                    <ArrowRight className="h-3.5 w-3.5 text-[#A1A1A1] transition-transform duration-200 group-hover:translate-x-1 group-hover:text-white" />
-                  </div>
-                </Link>
-              )}
+              <Link
+                to={heroSecondary ? `/product/${heroSecondary.id}` : "/shop"}
+                className="animate-zyvn-fade-in zyvn-delay-3 group relative border border-[#242424] bg-[#141414] transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-[#C5C5C5]/55 hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,0.8)] sm:mt-8"
+              >
+                <ProductImage
+                  src={heroSecondary?.images?.[0] || "/images/zyvn-sneakers.jpeg"}
+                  alt={heroSecondary?.imageAlt || heroSecondary?.name || "ZYVN Casual Sneakers"}
+                  aspectClass="aspect-[4/5]"
+                  priority
+                  imgClassName="transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.035]"
+                />
+                <div className="flex items-center justify-between border-t border-[#1f1f1f] bg-[#0c0c0c] px-4 py-3">
+                  <span className="text-xs tracking-[0.16em] text-white uppercase">
+                    {heroSecondary?.name || "Casual Sneakers"}
+                  </span>
+                  <ArrowRight className="h-3.5 w-3.5 text-[#A1A1A1] transition-transform duration-200 group-hover:translate-x-1 group-hover:text-white" />
+                </div>
+              </Link>
             </div>
           </div>
         </div>
@@ -129,13 +138,40 @@ export function HomePage() {
             </div>
           </RevealOnScroll>
 
-          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-8">
-            {featuredProducts.map((product, index) => (
-              <RevealOnScroll key={product.id} delay={index * 100}>
-                <ProductCard product={product} variant="light" />
-              </RevealOnScroll>
-            ))}
-          </div>
+          {loadingProducts ? (
+            <div className="mt-12 flex flex-col items-center justify-center py-12 text-[#555555]">
+              <Loader2 className="h-6 w-6 animate-spin text-[#111111]" />
+              <p className="mt-3 text-xs tracking-[0.2em] uppercase">
+                Loading Featured Footwear...
+              </p>
+            </div>
+          ) : featuredProducts.length > 0 ? (
+            <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-8">
+              {featuredProducts.map((product, index) => (
+                <RevealOnScroll key={product.id} delay={index * 100}>
+                  <ProductCard product={product} variant="light" />
+                </RevealOnScroll>
+              ))}
+            </div>
+          ) : (
+            <div className="mt-10 border border-[#E0E0E0] bg-white px-6 py-14 text-center">
+              <p className="font-serif text-2xl text-[#111111]">
+                Featured footwear coming soon
+              </p>
+              <p className="mx-auto mt-2 max-w-md text-sm text-[#555555]">
+                {isFirebaseConfigured
+                  ? "No featured products are published yet. Visit the Shop page or check back shortly."
+                  : "Connect your Firebase configuration in .env.local and publish products from the ZYVN Admin Dashboard."}
+              </p>
+              <Link
+                to="/shop"
+                className="zyvn-btn mt-6 inline-flex items-center gap-2 border border-[#111111] bg-[#111111] px-6 py-3 text-xs tracking-[0.18em] text-white uppercase hover:bg-[#2A2A2A]"
+              >
+                <span>Browse Shop</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+          )}
         </div>
       </section>
 
@@ -189,51 +225,104 @@ export function HomePage() {
                   New Arrivals
                 </h2>
               </div>
-              <p className="text-xs tracking-wide text-[#A1A1A1]">
-                Sample product previews — easily expandable via{" "}
-                <code className="text-[#C5C5C5]">products.js</code>
-              </p>
+              <Link
+                to="/shop"
+                className="text-xs tracking-[0.2em] text-[#A1A1A1] uppercase transition-colors hover:text-white"
+              >
+                Explore All →
+              </Link>
             </div>
           </RevealOnScroll>
 
-          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-8">
-            {newArrivals.map((product, index) => (
-              <RevealOnScroll key={`arrival-${product.id}`} delay={index * 100}>
-                <ProductCard product={product} variant="dark" />
-              </RevealOnScroll>
-            ))}
-          </div>
+          {loadingProducts ? (
+            <div className="mt-12 flex justify-center py-12">
+              <Loader2 className="h-6 w-6 animate-spin text-[#C5C5C5]" />
+            </div>
+          ) : newArrivals.length > 0 ? (
+            <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-8">
+              {newArrivals.slice(0, 4).map((product, index) => (
+                <RevealOnScroll key={`arrival-${product.id}`} delay={index * 100}>
+                  <ProductCard product={product} variant="dark" />
+                </RevealOnScroll>
+              ))}
+            </div>
+          ) : (
+            <div className="mt-10 border border-[#222222] bg-[#141414] px-6 py-14 text-center">
+              <p className="font-serif text-2xl text-white">New arrivals updating soon</p>
+              <p className="mx-auto mt-2 max-w-md text-sm text-[#A1A1A1]">
+                Published footwear releases appear here automatically in real time.
+              </p>
+            </div>
+          )}
         </div>
       </section>
 
-      {/* E. OFFERS SECTION (DARK EDITORIAL #141414) */}
+      {/* E. OFFERS SECTION (LIVE FIRESTORE FEATURED OFFER OR EDITORIAL PREVIEW) */}
       <section className="border-b border-[#1b1b1b] bg-[#141414] py-16 text-white sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
           <RevealOnScroll>
             <div className="relative overflow-hidden border border-[#2B2B2B] bg-[#080808] px-6 py-12 text-center sm:px-12 sm:py-16">
-              <p className="text-[11px] tracking-[0.3em] text-[#C5C5C5] uppercase">
-                {offersBanner.eyebrow}
-              </p>
-              <h2 className="mt-3 font-serif text-3xl font-normal tracking-wide text-white sm:text-5xl">
-                {offersBanner.heading}
-              </h2>
-              <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-[#A1A1A1] sm:text-base">
-                {offersBanner.supportingText}
-              </p>
-
-              <div className="mt-8">
-                <Link
-                  to="/offers"
-                  className="zyvn-btn inline-flex items-center gap-3 border border-white bg-white px-8 py-3.5 text-xs font-medium tracking-[0.24em] text-[#080808] uppercase hover:border-[#E5E5E5] hover:bg-[#E5E5E5]"
-                >
-                  <span>{offersBanner.ctaLabel}</span>
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              </div>
-
-              <p className="mx-auto mt-6 max-w-lg text-[11px] text-[#A1A1A1]/85">
-                {offersBanner.disclaimer}
-              </p>
+              {activeFeaturedOffer ? (
+                <>
+                  {activeFeaturedOffer.bannerImage && (
+                    <div className="mx-auto mb-8 max-w-3xl overflow-hidden border border-[#262626]">
+                      <img
+                        src={activeFeaturedOffer.bannerImage}
+                        alt={activeFeaturedOffer.title}
+                        className="max-h-72 w-full object-cover"
+                      />
+                    </div>
+                  )}
+                  <p className="text-[11px] tracking-[0.3em] text-[#C5C5C5] uppercase">
+                    {formatOfferDiscount(activeFeaturedOffer, publicSettings) ||
+                      "LIVE OFFER"}
+                  </p>
+                  <h2 className="mt-3 font-serif text-3xl font-normal tracking-wide text-white sm:text-5xl">
+                    {activeFeaturedOffer.title}
+                  </h2>
+                  {activeFeaturedOffer.description && (
+                    <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-[#A1A1A1] sm:text-base">
+                      {activeFeaturedOffer.description}
+                    </p>
+                  )}
+                  {(activeFeaturedOffer.startDate || activeFeaturedOffer.expiryDate) && (
+                    <p className="mt-4 text-xs tracking-[0.16em] text-[#C5C5C5] uppercase">
+                      Valid {activeFeaturedOffer.startDate || "Now"} —{" "}
+                      {activeFeaturedOffer.expiryDate || "Limited Time"}
+                    </p>
+                  )}
+                  <div className="mt-8">
+                    <Link
+                      to="/offers"
+                      className="zyvn-btn inline-flex items-center gap-3 border border-white bg-white px-8 py-3.5 text-xs font-medium tracking-[0.24em] text-[#080808] uppercase hover:border-[#E5E5E5] hover:bg-[#E5E5E5]"
+                    >
+                      <span>{offersBanner.ctaLabel}</span>
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <p className="text-[11px] tracking-[0.3em] text-[#C5C5C5] uppercase">
+                    {offersBanner.eyebrow}
+                  </p>
+                  <h2 className="mt-3 font-serif text-3xl font-normal tracking-wide text-white sm:text-5xl">
+                    {offersBanner.heading}
+                  </h2>
+                  <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-[#A1A1A1] sm:text-base">
+                    {offersBanner.supportingText}
+                  </p>
+                  <div className="mt-8">
+                    <Link
+                      to="/offers"
+                      className="zyvn-btn inline-flex items-center gap-3 border border-white bg-white px-8 py-3.5 text-xs font-medium tracking-[0.24em] text-[#080808] uppercase hover:border-[#E5E5E5] hover:bg-[#E5E5E5]"
+                    >
+                      <span>{offersBanner.ctaLabel}</span>
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                  </div>
+                </>
+              )}
             </div>
           </RevealOnScroll>
         </div>
@@ -262,70 +351,80 @@ export function HomePage() {
             </div>
           </RevealOnScroll>
 
-          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-8">
-            {stores.map((store, index) => (
-              <RevealOnScroll key={store.id} delay={index * 100}>
-                <div className="flex h-full flex-col justify-between border border-[#E2E2E2] bg-white p-6 shadow-[0_6px_24px_-12px_rgba(0,0,0,0.08)] transition-[transform,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-[#C5C5C5] hover:shadow-[0_18px_38px_-14px_rgba(0,0,0,0.16)] sm:p-8">
-                  <div className="space-y-5">
-                    <div className="flex items-start justify-between gap-4 border-b border-[#ECECEC] pb-4">
-                      <div>
-                        <span className="text-[10px] tracking-[0.24em] text-[#555555] uppercase">
-                          Location 0{index + 1}
-                        </span>
-                        <h3 className="mt-1 font-serif text-2xl text-[#111111]">
-                          {store.name}
-                        </h3>
+          {loadingStores ? (
+            <div className="mt-12 flex justify-center py-12">
+              <Loader2 className="h-6 w-6 animate-spin text-[#111111]" />
+            </div>
+          ) : stores.length > 0 ? (
+            <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-8">
+              {stores.map((store, index) => (
+                <RevealOnScroll key={store.id} delay={index * 100}>
+                  <div className="flex h-full flex-col justify-between border border-[#E2E2E2] bg-white p-6 shadow-[0_6px_24px_-12px_rgba(0,0,0,0.08)] transition-[transform,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-[#C5C5C5] hover:shadow-[0_18px_38px_-14px_rgba(0,0,0,0.16)] sm:p-8">
+                    <div className="space-y-5">
+                      <div className="flex items-start justify-between gap-4 border-b border-[#ECECEC] pb-4">
+                        <div>
+                          <span className="text-[10px] tracking-[0.24em] text-[#555555] uppercase">
+                            Location 0{index + 1}
+                          </span>
+                          <h3 className="mt-1 font-serif text-2xl text-[#111111]">
+                            {store.name}
+                          </h3>
+                        </div>
                       </div>
-                      {store.isPlaceholder && (
-                        <span className="border border-[#DEDEDE] bg-[#F5F5F5] px-2.5 py-1 text-[10px] tracking-[0.16em] text-[#555555] uppercase">
-                          Placeholder
-                        </span>
+
+                      <div className="space-y-3 text-sm text-[#4A4A4A]">
+                        <div className="flex items-start gap-3">
+                          <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#111111]" />
+                          <span>{store.address || "Address to be updated"}</span>
+                        </div>
+                        <div className="flex items-start gap-3">
+                          <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[#111111]" />
+                          <span>
+                            {store.phone || "Contact number to be updated"}
+                          </span>
+                        </div>
+                        <div className="flex items-start gap-3">
+                          <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[#111111]" />
+                          <span>{store.hours || "Opening hours to be updated"}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="mt-7 border-t border-[#ECECEC] pt-4">
+                      {store.mapsUrl ? (
+                        <a
+                          href={store.mapsUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="zyvn-btn inline-flex w-full items-center justify-center gap-2 border border-[#111111] bg-[#111111] px-5 py-3 text-xs tracking-[0.2em] text-white uppercase hover:border-[#2A2A2A] hover:bg-[#2A2A2A]"
+                        >
+                          <span>Google Maps Directions</span>
+                          <ExternalLink className="h-3.5 w-3.5" />
+                        </a>
+                      ) : (
+                        <Link
+                          to="/stores"
+                          className="zyvn-btn inline-flex w-full items-center justify-center gap-2 border border-[#111111] bg-[#111111] px-5 py-3 text-xs tracking-[0.18em] text-white uppercase hover:border-[#2A2A2A] hover:bg-[#2A2A2A]"
+                        >
+                          <span>View Store Details</span>
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </Link>
                       )}
                     </div>
-
-                    <div className="space-y-3 text-sm text-[#4A4A4A]">
-                      <div className="flex items-start gap-3">
-                        <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#111111]" />
-                        <span>{store.address}</span>
-                      </div>
-                      <div className="flex items-start gap-3">
-                        <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[#111111]" />
-                        <span>
-                          {store.phone || "Contact number to be updated"}
-                        </span>
-                      </div>
-                      <div className="flex items-start gap-3">
-                        <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[#111111]" />
-                        <span>{store.hours}</span>
-                      </div>
-                    </div>
                   </div>
-
-                  <div className="mt-7 border-t border-[#ECECEC] pt-4">
-                    {store.mapsUrl ? (
-                      <a
-                        href={store.mapsUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="zyvn-btn inline-flex w-full items-center justify-center gap-2 border border-[#111111] bg-[#111111] px-5 py-3 text-xs tracking-[0.2em] text-white uppercase hover:border-[#2A2A2A] hover:bg-[#2A2A2A]"
-                      >
-                        <span>Google Maps Directions</span>
-                        <ExternalLink className="h-3.5 w-3.5" />
-                      </a>
-                    ) : (
-                      <Link
-                        to="/stores"
-                        className="zyvn-btn inline-flex w-full items-center justify-center gap-2 border border-[#111111] bg-[#111111] px-5 py-3 text-xs tracking-[0.18em] text-white uppercase hover:border-[#2A2A2A] hover:bg-[#2A2A2A]"
-                      >
-                        <span>Google Maps Link Pending</span>
-                        <ArrowRight className="h-3.5 w-3.5" />
-                      </Link>
-                    )}
-                  </div>
-                </div>
-              </RevealOnScroll>
-            ))}
-          </div>
+                </RevealOnScroll>
+              ))}
+            </div>
+          ) : (
+            <div className="mt-10 border border-[#E0E0E0] bg-white px-6 py-14 text-center">
+              <p className="font-serif text-2xl text-[#111111]">
+                Store directory coming soon
+              </p>
+              <p className="mx-auto mt-2 max-w-md text-sm text-[#555555]">
+                Our two physical retail store addresses and hours can be configured via Store Management in the ZYVN Admin Dashboard.
+              </p>
+            </div>
+          )}
         </div>
       </section>
     </div>

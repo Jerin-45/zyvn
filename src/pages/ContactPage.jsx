@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { AlertTriangle, CheckCircle2, MapPin, Phone, Clock, Copy, Check } from "lucide-react";
 import { siteConfig } from "../config/siteConfig";
-import { stores } from "../data/stores";
+import { useStoreData } from "../context/StoreDataContext";
 import { WhatsAppButton } from "../components/WhatsAppButton";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 
@@ -18,6 +18,7 @@ export function ContactPage() {
     "Contact ZYVN via WhatsApp, visit our two retail stores, or prepare an enquiry."
   );
 
+  const { stores } = useStoreData();
   const [form, setForm] = useState(INITIAL_FORM);
   const [errors, setErrors] = useState({});
   const [submitState, setSubmitState] = useState("idle"); // idle | needs_config | submitting | sent | error
@@ -289,23 +290,29 @@ export function ContactPage() {
                 Store Contact Details
               </p>
               <div className="divide-y divide-[#222222]">
-                {stores.map((store) => (
-                  <div key={store.id} className="py-4 first:pt-0 last:pb-0 space-y-2 text-xs">
-                    <h3 className="font-serif text-xl text-white">{store.name}</h3>
-                    <p className="flex items-start gap-2 text-[#a1a1a1]">
-                      <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#c8bfb0]" />
-                      <span>{store.address}</span>
-                    </p>
-                    <p className="flex items-start gap-2 text-[#a1a1a1]">
-                      <Phone className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#c8bfb0]" />
-                      <span>{store.phone || "Phone number to be updated"}</span>
-                    </p>
-                    <p className="flex items-start gap-2 text-[#a1a1a1]">
-                      <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#c8bfb0]" />
-                      <span>{store.hours}</span>
-                    </p>
-                  </div>
-                ))}
+                {stores.length > 0 ? (
+                  stores.map((store) => (
+                    <div key={store.id} className="py-4 first:pt-0 last:pb-0 space-y-2 text-xs">
+                      <h3 className="font-serif text-xl text-white">{store.name}</h3>
+                      <p className="flex items-start gap-2 text-[#a1a1a1]">
+                        <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#C5C5C5]" />
+                        <span>{store.address || "Address to be updated"}</span>
+                      </p>
+                      <p className="flex items-start gap-2 text-[#a1a1a1]">
+                        <Phone className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#C5C5C5]" />
+                        <span>{store.phone || "Phone number to be updated"}</span>
+                      </p>
+                      <p className="flex items-start gap-2 text-[#a1a1a1]">
+                        <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#C5C5C5]" />
+                        <span>{store.hours || "Opening hours to be updated"}</span>
+                      </p>
+                    </div>
+                  ))
+                ) : (
+                  <p className="text-xs text-[#a1a1a1]">
+                    Store details will appear here once configured in the Admin Dashboard.
+                  </p>
+                )}
               </div>
             </div>
           </aside>
