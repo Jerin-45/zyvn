@@ -12,6 +12,7 @@ import {
 } from "firebase/firestore";
 import { db, isFirebaseConfigured } from "../firebase/config";
 import { deleteStorageImage } from "./storageService";
+import { sanitizeFirestoreData, withFirestoreTimeout } from "./firestoreHelpers";
 
 const OFFERS_COL = "offers";
 
@@ -178,12 +179,15 @@ export async function createOffer(input) {
   if (!isFirebaseConfigured || !db) {
     throw new Error("Firebase is not configured.");
   }
-  const payload = {
+  const payload = sanitizeFirestoreData({
     ...buildOfferPayload(input),
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
-  };
-  const docRef = await addDoc(collection(db, OFFERS_COL), payload);
+  });
+  const docRef = await withFirestoreTimeout(
+    addDoc(collection(db, OFFERS_COL), payload),
+    "save the offer"
+  );
   return docRef.id;
 }
 
@@ -191,11 +195,14 @@ export async function updateOffer(offerId, input, oldBannerPathToDelete = "") {
   if (!isFirebaseConfigured || !db) {
     throw new Error("Firebase is not configured.");
   }
-  const payload = {
+  const payload = sanitizeFirestoreData({
     ...buildOfferPayload(input),
     updatedAt: serverTimestamp(),
-  };
-  await updateDoc(doc(db, OFFERS_COL, offerId), payload);
+  });
+  await withFirestoreTimeout(
+    updateDoc(doc(db, OFFERS_COL, offerId), payload),
+    "update the offer"
+  );
 
   if (oldBannerPathToDelete) {
     await deleteStorageImage(oldBannerPathToDelete);
@@ -206,17 +213,23 @@ export async function updateOfferStatus(offerId, status) {
   if (!isFirebaseConfigured || !db) {
     throw new Error("Firebase is not configured.");
   }
-  await updateDoc(doc(db, OFFERS_COL, offerId), {
-    status,
-    updatedAt: serverTimestamp(),
-  });
+  await withFirestoreTimeout(
+    updateDoc(doc(db, OFFERS_COL, offerId), {
+      status,
+      updatedAt: serverTimestamp(),
+    }),
+    "update offer status"
+  );
 }
 
 export async function deleteOffer(offer) {
   if (!isFirebaseConfigured || !db || !offer?.id) {
     throw new Error("Firebase is not configured.");
   }
-  await deleteDoc(doc(db, OFFERS_COL, offer.id));
+  await withFirestoreTimeout(
+    deleteDoc(doc(db, OFFERS_COL, offer.id)),
+    "delete the offer"
+  );
   if (offer.bannerImagePath) {
     await deleteStorageImage(offer.bannerImagePath);
   }

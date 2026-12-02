@@ -8,6 +8,7 @@ import {
   setDoc,
 } from "firebase/firestore";
 import { db, isFirebaseConfigured } from "../firebase/config";
+import { sanitizeFirestoreData, withFirestoreTimeout } from "./firestoreHelpers";
 
 const STORES_COL = "stores";
 
@@ -77,21 +78,22 @@ export async function saveStore(storeId, data) {
     throw new Error("Firebase is not configured.");
   }
 
-  await setDoc(
-    doc(db, STORES_COL, storeId),
-    {
-      name: String(data.name || "").trim(),
-      tagline: String(data.tagline || "").trim(),
-      address: String(data.address || "").trim(),
-      phone: String(data.phone || "").trim(),
-      whatsappNumber: String(data.whatsappNumber || "").trim(),
-      hours: String(data.hours || "").trim(),
-      mapsUrl: String(data.mapsUrl || "").trim(),
-      image: String(data.image || "").trim(),
-      order: Number(data.order) || (storeId === "store-1" ? 1 : 2),
-      updatedAt: serverTimestamp(),
-    },
-    { merge: true }
+  const payload = sanitizeFirestoreData({
+    name: String(data.name || "").trim(),
+    tagline: String(data.tagline || "").trim(),
+    address: String(data.address || "").trim(),
+    phone: String(data.phone || "").trim(),
+    whatsappNumber: String(data.whatsappNumber || "").trim(),
+    hours: String(data.hours || "").trim(),
+    mapsUrl: String(data.mapsUrl || "").trim(),
+    image: String(data.image || "").trim(),
+    order: Number(data.order) || (storeId === "store-1" ? 1 : 2),
+    updatedAt: serverTimestamp(),
+  });
+
+  await withFirestoreTimeout(
+    setDoc(doc(db, STORES_COL, storeId), payload, { merge: true }),
+    "save store details"
   );
 }
 

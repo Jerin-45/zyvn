@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   Plus,
   Search,
@@ -9,6 +9,8 @@ import {
   EyeOff,
   Star,
   Loader2,
+  CheckCircle2,
+  X,
 } from "lucide-react";
 import {
   deleteProduct,
@@ -25,11 +27,22 @@ import { useDocumentTitle } from "../../hooks/useDocumentTitle";
 export function AdminProductsPage() {
   useDocumentTitle("Manage Products", "ZYVN Admin Product Catalogue.");
 
+  const location = useLocation();
+  const navigate = useNavigate();
+
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [publicSettings, setPublicSettings] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  useEffect(() => {
+    if (location.state?.flashMessage) {
+      setNotice(location.state.flashMessage);
+      navigate(location.pathname, { replace: true, state: null });
+    }
+  }, [location.pathname, location.state, navigate]);
 
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("All");
@@ -112,7 +125,13 @@ export function AdminProductsPage() {
     try {
       setBusyId(product.id);
       setError("");
+      setNotice("");
       await updateProductStatus(product.id, nextStatus);
+      setNotice(
+        `"${product.name}" marked as ${
+          nextStatus === "published" ? "published" : "unpublished"
+        }.`
+      );
     } catch (err) {
       setError(err?.message || "Could not update product status.");
     } finally {
@@ -125,10 +144,16 @@ export function AdminProductsPage() {
     try {
       setBusyId(product.id);
       setError("");
+      setNotice("");
       await updateProduct(product.id, {
         ...product,
         featured: !product.featured,
       });
+      setNotice(
+        !product.featured
+          ? `"${product.name}" marked as featured.`
+          : `"${product.name}" removed from featured.`
+      );
     } catch (err) {
       setError(err?.message || "Could not update featured status.");
     } finally {
@@ -138,11 +163,14 @@ export function AdminProductsPage() {
 
   async function handleConfirmDelete() {
     if (!deleteTarget || deleting) return;
+    const deletedName = deleteTarget.name;
     try {
       setDeleting(true);
       setError("");
+      setNotice("");
       await deleteProduct(deleteTarget);
       setDeleteTarget(null);
+      setNotice(`"${deletedName}" deleted.`);
     } catch (err) {
       setError(err?.message || "Could not delete product.");
     } finally {
@@ -170,6 +198,26 @@ export function AdminProductsPage() {
           <span>Add New Product</span>
         </Link>
       </div>
+
+      {notice && (
+        <div
+          role="status"
+          className="flex items-center justify-between gap-3 border border-[#111111] bg-white p-4 text-xs text-[#111111]"
+        >
+          <div className="flex items-center gap-2.5">
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#111111]" />
+            <span>{notice}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setNotice("")}
+            aria-label="Dismiss notification"
+            className="text-[#666666] hover:text-[#111111]"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      )}
 
       {error && (
         <div className="border border-[#D4D4D4] bg-white p-4 text-xs text-[#111111]">

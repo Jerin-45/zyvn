@@ -10,6 +10,7 @@ import {
   updateDoc,
 } from "firebase/firestore";
 import { db, isFirebaseConfigured } from "../firebase/config";
+import { sanitizeFirestoreData, withFirestoreTimeout } from "./firestoreHelpers";
 
 const CATEGORIES_COL = "categories";
 
@@ -61,7 +62,7 @@ export async function createCategory({ name, order = 0, active = true }) {
   const cleanName = String(name || "").trim();
   if (!cleanName) throw new Error("Category name is required.");
 
-  const docRef = await addDoc(collection(db, CATEGORIES_COL), {
+  const payload = sanitizeFirestoreData({
     name: cleanName,
     slug: slugify(cleanName),
     order: Number(order) || 0,
@@ -69,6 +70,11 @@ export async function createCategory({ name, order = 0, active = true }) {
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   });
+
+  const docRef = await withFirestoreTimeout(
+    addDoc(collection(db, CATEGORIES_COL), payload),
+    "create category"
+  );
   return docRef.id;
 }
 
@@ -77,20 +83,28 @@ export async function updateCategory(categoryId, { name, order, active }) {
     throw new Error("Firebase is not configured.");
   }
   const cleanName = String(name || "").trim();
-  await updateDoc(doc(db, CATEGORIES_COL, categoryId), {
+  const payload = sanitizeFirestoreData({
     name: cleanName,
     slug: slugify(cleanName),
     order: Number(order) || 0,
     active: Boolean(active),
     updatedAt: serverTimestamp(),
   });
+
+  await withFirestoreTimeout(
+    updateDoc(doc(db, CATEGORIES_COL, categoryId), payload),
+    "update category"
+  );
 }
 
 export async function deleteCategory(categoryId) {
   if (!isFirebaseConfigured || !db) {
     throw new Error("Firebase is not configured.");
   }
-  await deleteDoc(doc(db, CATEGORIES_COL, categoryId));
+  await withFirestoreTimeout(
+    deleteDoc(doc(db, CATEGORIES_COL, categoryId)),
+    "delete category"
+  );
 }
 
 export async function seedDefaultCategories(existingCategories = []) {

@@ -1,6 +1,6 @@
 import { initializeApp, getApps } from "firebase/app";
 import { getAuth, browserLocalPersistence, setPersistence } from "firebase/auth";
-import { getFirestore } from "firebase/firestore";
+import { getFirestore, initializeFirestore } from "firebase/firestore";
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "",
@@ -33,7 +33,15 @@ if (isFirebaseConfigured) {
   setPersistence(auth, browserLocalPersistence).catch(() => {
     // Fallback gracefully if persistence is restricted by browser privacy mode
   });
-  db = getFirestore(app);
+
+  // Auto-detect long polling prevents WebChannel hangs on Windows/proxies
+  try {
+    db = initializeFirestore(app, {
+      experimentalAutoDetectLongPolling: true,
+    });
+  } catch {
+    db = getFirestore(app);
+  }
 }
 
 export { app, auth, db, firebaseConfig };

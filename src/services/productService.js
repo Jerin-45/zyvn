@@ -1,5 +1,4 @@
 import {
-  addDoc,
   collection,
   deleteDoc,
   doc,
@@ -7,11 +6,16 @@ import {
   onSnapshot,
   query,
   serverTimestamp,
+  setDoc,
   updateDoc,
   where,
 } from "firebase/firestore";
 import { db, isFirebaseConfigured } from "../firebase/config";
 import { deleteStorageImage } from "./storageService";
+import {
+  sanitizeFirestoreData,
+  withFirestoreTimeout,
+} from "./firestoreHelpers";
 
 const PRODUCTS_COL = "products";
 
@@ -107,9 +111,21 @@ export function subscribeAllProducts(onData, onError) {
 
 export async function getProductById(productId) {
   if (!isFirebaseConfigured || !db || !productId) return null;
-  const snap = await getDoc(doc(db, PRODUCTS_COL, productId));
+  const snap = await withFirestoreTimeout(
+    getDoc(doc(db, PRODUCTS_COL, productId)),
+    "load product"
+  );
   if (!snap.exists()) return null;
   return normalizeProductDoc(snap);
+}
+
+/**
+ * Generates a deterministic Firestore document ID so retrying a timed-out
+ * product creation writes to the same document without creating duplicates.
+ */
+export function allocateProductId() {
+  if (!isFirebaseConfigured || !db) return "";
+  return doc(collection(db, PRODUCTS_COL)).id;
 }
 
 function buildProductPayload(input) {
@@ -118,7 +134,7 @@ function buildProductPayload(input) {
         .filter((s) => String(s?.label || s?.size || "").trim())
         .map((s) => {
           const label = String(s.label || s.size).trim();
-          const stock = Math.max(0, Number(s.stock) || 0);
+          const stock = Math.max(0, Math.floor(Number(s.stock) || 0));
           return {
             size: label,
             label,
@@ -129,20 +145,30 @@ function buildProductPayload(input) {
     : [];
 
   const totalStock = sizes.reduce((sum, s) => sum + s.stock, 0);
-  const price = Math.max(0, Number(input.price) || 0);
+  const numericPrice = Number(input.price);
+  const price = Number.isFinite(numericPrice) && numericPrice >= 0 ? numericPrice : 0;
+
+  const numericOriginal = Number(input.originalPrice);
   const originalPrice =
-    input.originalPrice && Number(input.originalPrice) > 0
-      ? Number(input.originalPrice)
+    Number.isFinite(numericOriginal) && numericOriginal > price
+      ? numericOriginal
       : null;
 
-  return {
+  const cleanImages = Array.isArray(input.images)
+    ? input.images.filter((url) => typeof url === "string" && url.trim())
+    : [];
+  const cleanPaths = Array.isArray(input.imagePaths)
+    ? input.imagePaths.map((p) => (typeof p === "string" ? p : ""))
+    : [];
+
+  return sanitizeFirestoreData({
     name: String(input.name || "").trim(),
     category: String(input.category || "Other Footwear").trim(),
     description: String(input.description || "").trim(),
     price,
     originalPrice,
-    images: Array.isArray(input.images) ? input.images : [],
-    imagePaths: Array.isArray(input.imagePaths) ? input.imagePaths : [],
+    images: cleanImages,
+    imagePaths: cleanPaths,
     sizes,
     totalStock,
     status: ["published", "draft", "unpublished"].includes(input.status)
@@ -151,20 +177,30 @@ function buildProductPayload(input) {
     featured: Boolean(input.featured),
     newArrival: input.newArrival !== false,
     imageAlt: String(input.imageAlt || input.name || "ZYVN Footwear").trim(),
-  };
+  });
 }
 
-export async function createProduct(input) {
+export async function saveNewProduct(productId, input) {
   if (!isFirebaseConfigured || !db) {
     throw new Error("Firebase is not configured.");
   }
+
+  const targetId = productId || allocateProductId();
   const payload = {
     ...buildProductPayload(input),
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   };
-  const docRef = await addDoc(collection(db, PRODUCTS_COL), payload);
-  return docRef.id;
+
+  await withFirestoreTimeout(
+    setDoc(doc(db, PRODUCTS_COL, targetId), payload),
+    "save product"
+  );
+  return targetId;
+}
+
+export async function createProduct(input) {
+  return saveNewProduct(null, input);
 }
 
 export async function updateProduct(productId, input, removedImagePaths = []) {
@@ -175,9 +211,12 @@ export async function updateProduct(productId, input, removedImagePaths = []) {
     ...buildProductPayload(input),
     updatedAt: serverTimestamp(),
   };
-  await updateDoc(doc(db, PRODUCTS_COL, productId), payload);
 
-  // Clean up removed Storage images ONLY after Firestore update succeeds
+  await withFirestoreTimeout(
+    updateDoc(doc(db, PRODUCTS_COL, productId), payload),
+    "update product"
+  );
+
   if (removedImagePaths.length > 0) {
     await Promise.all(removedImagePaths.map((path) => deleteStorageImage(path)));
   }
@@ -187,17 +226,23 @@ export async function updateProductStatus(productId, status) {
   if (!isFirebaseConfigured || !db) {
     throw new Error("Firebase is not configured.");
   }
-  await updateDoc(doc(db, PRODUCTS_COL, productId), {
-    status,
-    updatedAt: serverTimestamp(),
-  });
+  await withFirestoreTimeout(
+    updateDoc(doc(db, PRODUCTS_COL, productId), {
+      status,
+      updatedAt: serverTimestamp(),
+    }),
+    "update product status"
+  );
 }
 
 export async function deleteProduct(product) {
   if (!isFirebaseConfigured || !db || !product?.id) {
     throw new Error("Firebase is not configured.");
   }
-  await deleteDoc(doc(db, PRODUCTS_COL, product.id));
+  await withFirestoreTimeout(
+    deleteDoc(doc(db, PRODUCTS_COL, product.id)),
+    "delete product"
+  );
 
   if (Array.isArray(product.imagePaths) && product.imagePaths.length > 0) {
     await Promise.all(product.imagePaths.map((path) => deleteStorageImage(path)));

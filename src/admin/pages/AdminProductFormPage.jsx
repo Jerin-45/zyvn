@@ -2,8 +2,9 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Plus, Trash2, Loader2, Save, AlertCircle } from "lucide-react";
 import {
-  createProduct,
+  allocateProductId,
   getProductById,
+  saveNewProduct,
   updateProduct,
 } from "../../services/productService";
 import {
@@ -29,6 +30,7 @@ export function AdminProductFormPage() {
   const [loadingProduct, setLoadingProduct] = useState(isEditing);
   const [uploadingImages, setUploadingImages] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [pendingProductId, setPendingProductId] = useState("");
   const [error, setError] = useState("");
 
   const [name, setName] = useState("");
@@ -148,46 +150,128 @@ export function AdminProductFormPage() {
     if (saving) return;
 
     setError("");
-    if (!name.trim()) {
+
+    if (uploadingImages) {
+      setError("Please wait for product image uploads to finish before saving.");
+      return;
+    }
+
+    const cleanName = name.trim();
+    if (!cleanName) {
       setError("Product name is required.");
       return;
     }
-    if (status === "published" && overrideStatus !== "draft" && images.length === 0) {
+    if (cleanName.length > 120) {
+      setError("Product name must be 120 characters or fewer.");
+      return;
+    }
+
+    const cleanCategory = String(category || "").trim();
+    if (!cleanCategory) {
+      setError("Please select a product category.");
+      return;
+    }
+
+    const rawPrice = String(price ?? "").trim();
+    const numericPrice = rawPrice === "" ? 0 : Number(rawPrice);
+    if (!Number.isFinite(numericPrice) || numericPrice < 0) {
+      setError("Selling price must be a valid non-negative number.");
+      return;
+    }
+
+    const rawOriginal = String(originalPrice ?? "").trim();
+    let numericOriginal = null;
+    if (rawOriginal !== "") {
+      numericOriginal = Number(rawOriginal);
+      if (!Number.isFinite(numericOriginal) || numericOriginal <= numericPrice) {
+        setError(
+          "Original price must be higher than the selling price (or leave it empty)."
+        );
+        return;
+      }
+    }
+
+    const seenSizeLabels = new Set();
+    const sanitizedSizes = [];
+    for (const row of sizes) {
+      const label = String(row?.label || "").trim();
+      if (!label) {
+        setError("Every added size must have a non-empty label.");
+        return;
+      }
+      const lower = label.toLowerCase();
+      if (seenSizeLabels.has(lower)) {
+        setError(`Duplicate size "${label}" found. Please keep each size unique.`);
+        return;
+      }
+      seenSizeLabels.add(lower);
+
+      const qty = Number(row?.stock ?? 0);
+      if (!Number.isFinite(qty) || qty < 0) {
+        setError(`Stock quantity for size "${label}" must be 0 or greater.`);
+        return;
+      }
+      const cleanQty = Math.floor(qty);
+      sanitizedSizes.push({
+        label,
+        stock: cleanQty,
+        available: cleanQty > 0,
+      });
+    }
+
+    const validImages = images.filter(
+      (img) => typeof img?.url === "string" && img.url.trim().length > 0
+    );
+    const nextStatus = overrideStatus || status;
+
+    if (nextStatus === "published" && validImages.length === 0) {
       setError("Please upload at least one product image before publishing.");
       return;
     }
 
-    const numericPrice = Number(price) || 0;
-    const numericOriginal = originalPrice ? Number(originalPrice) : null;
-    if (numericOriginal !== null && numericOriginal <= numericPrice) {
-      setError("Original price must be higher than the selling price (or leave it empty).");
-      return;
-    }
-
     const payload = {
-      name: name.trim(),
-      category,
+      name: cleanName,
+      category: cleanCategory,
       description: description.trim(),
       price: numericPrice,
       originalPrice: numericOriginal,
-      images: images.map((img) => img.url),
-      imagePaths: images.map((img) => img.path || ""),
-      sizes,
-      status: overrideStatus || status,
-      featured,
-      newArrival,
+      images: validImages.map((img) => img.url.trim()),
+      imagePaths: validImages.map((img) => String(img.path || "")),
+      sizes: sanitizedSizes,
+      status: nextStatus,
+      featured: Boolean(featured),
+      newArrival: Boolean(newArrival),
     };
 
     try {
       setSaving(true);
       if (isEditing) {
         await updateProduct(id, payload, removedPaths);
+        navigate("/admin/products", {
+          state: {
+            flashMessage:
+              nextStatus === "draft"
+                ? `"${cleanName}" saved as draft.`
+                : `"${cleanName}" updated successfully.`,
+          },
+        });
       } else {
-        await createProduct(payload);
+        const targetId = pendingProductId || allocateProductId();
+        if (!pendingProductId) {
+          setPendingProductId(targetId);
+        }
+        await saveNewProduct(targetId, payload);
+        navigate("/admin/products", {
+          state: {
+            flashMessage:
+              nextStatus === "published"
+                ? `"${cleanName}" published to your storefront.`
+                : `"${cleanName}" saved as ${nextStatus}.`,
+          },
+        });
       }
-      navigate("/admin/products");
     } catch (err) {
-      setError(err?.message || "Failed to save product.");
+      setError(err?.message || "Failed to save product. Please try again.");
     } finally {
       setSaving(false);
     }
