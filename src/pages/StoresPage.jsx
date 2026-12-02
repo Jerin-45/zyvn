@@ -1,6 +1,7 @@
 import { MapPin, Phone, Clock, ExternalLink, Building2 } from "lucide-react";
 import { stores } from "../data/stores";
 import { WhatsAppButton } from "../components/WhatsAppButton";
+import { resolveAssetUrl } from "../utils/formatters";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 
 export function StoresPage() {
@@ -42,7 +43,7 @@ export function StoresPage() {
                 <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-[#222222] bg-[#0b0b0b]">
                   {store.image ? (
                     <img
-                      src={store.image}
+                      src={resolveAssetUrl(store.image)}
                       alt={store.name}
                       className="h-full w-full object-cover"
                     />

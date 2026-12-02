@@ -1,4 +1,5 @@
 import { siteConfig } from "../config/siteConfig";
+import { resolveAssetUrl } from "../utils/formatters";
 
 /**
  * Reusable ZYVN Brand Logo
@@ -25,7 +26,7 @@ export function BrandLogo({ className = "", size = "md" }) {
     return (
       <span className={`inline-flex items-center select-none ${className}`}>
         <img
-          src={logo.imageUrl}
+          src={resolveAssetUrl(logo.imageUrl)}
           alt={logo.alt || "ZYVN"}
           className={`${imgHeights[size] || imgHeights.md} w-auto object-contain`}
         />

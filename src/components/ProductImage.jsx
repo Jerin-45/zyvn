@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ImageOff } from "lucide-react";
+import { resolveAssetUrl } from "../utils/formatters";
 
 /**
  * Reusable Product Image Frame
@@ -18,6 +19,7 @@ export function ProductImage({
 }) {
   const [failed, setFailed] = useState(false);
 
+  const resolvedSrc = resolveAssetUrl(src);
   const fileName = src ? src.split("/").pop() : "image";
 
   return (
@@ -30,9 +32,9 @@ export function ProductImage({
         aria-hidden="true"
       />
 
-      {src && !failed ? (
+      {resolvedSrc && !failed ? (
         <img
-          src={src}
+          src={resolvedSrc}
           alt={alt || "ZYVN Footwear"}
           loading={priority ? "eager" : loading}
           decoding="async"

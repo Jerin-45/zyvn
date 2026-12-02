@@ -38,6 +38,22 @@ export function formatCurrencyAmount(amount) {
 }
 
 /**
+ * Resolves a public asset path (e.g., "/images/zyvn-boots.jpeg") against
+ * Vite's configured BASE_URL so both root ("/") and subpath ("/zyvn/")
+ * deployments resolve assets accurately.
+ */
+export function resolveAssetUrl(path) {
+  if (!path || typeof path !== "string") return "";
+  if (/^https?:\/\//i.test(path) || path.startsWith("data:") || path.startsWith("blob:")) {
+    return path;
+  }
+  const base = import.meta.env.BASE_URL || "/";
+  const normalizedBase = base.endsWith("/") ? base : `${base}/`;
+  const normalizedPath = path.startsWith("/") ? path.slice(1) : path;
+  return `${normalizedBase}${normalizedPath}`;
+}
+
+/**
  * Normalizes product sizes so products.js can use either strings ("UK 8")
  * or objects ({ label: "UK 8", available: true }).
  */
