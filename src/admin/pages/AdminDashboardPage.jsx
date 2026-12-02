@@ -11,6 +11,7 @@ import {
   ArrowRight,
   Loader2,
 } from "lucide-react";
+import { isFirebaseConfigured } from "../../firebase/config";
 import { subscribeAllProducts } from "../../services/productService";
 import { subscribeAllOffers, computeOfferEffectiveStatus } from "../../services/offerService";
 import { subscribeAdminSettings, subscribePublicSettings } from "../../services/settingsService";
@@ -24,10 +25,15 @@ export function AdminDashboardPage() {
   const [offers, setOffers] = useState([]);
   const [publicSettings, setPublicSettings] = useState(null);
   const [lowStockThreshold, setLowStockThreshold] = useState(3);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(isFirebaseConfigured);
   const [error, setError] = useState("");
 
   useEffect(() => {
+    if (!isFirebaseConfigured) {
+      setLoading(false);
+      return () => {};
+    }
+
     let loadedProducts = false;
     let loadedOffers = false;
 
@@ -105,6 +111,23 @@ export function AdminDashboardPage() {
       lowStockProducts,
     };
   }, [products, offers, lowStockThreshold]);
+
+  if (!isFirebaseConfigured) {
+    return (
+      <div className="border border-[#E2E2E2] bg-white p-8 space-y-4">
+        <p className="text-[11px] tracking-[0.22em] text-[#666666] uppercase">
+          Setup Required
+        </p>
+        <h1 className="font-serif text-3xl text-[#111111]">
+          Firebase Is Not Configured Yet
+        </h1>
+        <p className="max-w-2xl text-sm leading-relaxed text-[#555555]">
+          Live store analytics will appear here once your Firebase Web configuration is added to{" "}
+          <code className="font-medium text-[#111111]">.env.local</code> (for local development) or GitHub Repository Secrets (for GitHub Pages).
+        </p>
+      </div>
+    );
+  }
 
   if (loading) {
     return (

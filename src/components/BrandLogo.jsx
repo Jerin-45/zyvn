@@ -7,7 +7,7 @@ import { resolveAssetUrl } from "../utils/formatters";
  * Renders the temporary "ZYVN" typographic wordmark or swaps cleanly to an
  * uploaded SVG/image logo when `siteConfig.logo.type === "image"`.
  */
-export function BrandLogo({ className = "", size = "md" }) {
+export function BrandLogo({ className = "", size = "md", tone = "light" }) {
   const { logo } = siteConfig;
 
   const sizeClasses = {
@@ -34,9 +34,11 @@ export function BrandLogo({ className = "", size = "md" }) {
     );
   }
 
+  const toneClass = tone === "dark" ? "text-[#111111]" : "text-white";
+
   return (
     <span
-      className={`inline-flex items-center font-serif font-medium uppercase text-white select-none transition-opacity duration-300 hover:opacity-80 ${
+      className={`inline-flex items-center font-serif font-medium uppercase ${toneClass} select-none transition-opacity duration-300 hover:opacity-80 ${
         sizeClasses[size] || sizeClasses.md
       } ${className}`}
       aria-label="ZYVN"

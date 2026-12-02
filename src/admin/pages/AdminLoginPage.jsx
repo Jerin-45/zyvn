@@ -58,29 +58,30 @@ export function AdminLoginPage() {
         </Link>
       </div>
 
-      <div className="mx-auto my-8 w-full max-w-md animate-zyvn-fade-up border border-[#242424] bg-[#141414] p-7 sm:p-9">
-        <div className="border-b border-[#242424] pb-6 text-center">
+      {/* White Login Card on Black Background */}
+      <div className="mx-auto my-8 w-full max-w-md animate-zyvn-fade-up border border-[#E2E2E2] bg-white p-7 text-[#111111] shadow-2xl sm:p-9">
+        <div className="border-b border-[#ECECEC] pb-6 text-center">
           <div className="flex justify-center">
-            <BrandLogo size="md" />
+            <BrandLogo size="md" tone="dark" />
           </div>
-          <div className="mt-4 inline-flex items-center gap-2 border border-[#2E2E2E] bg-[#080808] px-3 py-1 text-[10px] tracking-[0.24em] text-[#C5C5C5] uppercase">
-            <Lock className="h-3 w-3" />
+          <div className="mt-4 inline-flex items-center gap-2 border border-[#E0E0E0] bg-[#F5F5F5] px-3 py-1 text-[10px] font-medium tracking-[0.22em] text-[#4A4A4A] uppercase">
+            <Lock className="h-3 w-3 text-[#111111]" />
             <span>Private Administrator Access</span>
           </div>
-          <h1 className="mt-4 font-serif text-3xl font-normal text-white">
+          <h1 className="mt-4 font-serif text-3xl font-normal text-[#111111]">
             Admin Sign In
           </h1>
-          <p className="mt-1.5 text-xs text-[#A1A1A1]">
+          <p className="mt-1.5 text-xs text-[#555555]">
             Authorized ZYVN administrators only. Public registration is disabled.
           </p>
         </div>
 
         {!isFirebaseConfigured && (
-          <div className="mt-6 border border-[#3A3A3A] bg-[#080808] p-4 text-xs leading-relaxed text-[#C5C5C5]">
-            <p className="font-medium text-white">Firebase Configuration Required</p>
-            <p className="mt-1 text-[#A1A1A1]">
-              Create <code className="text-white">.env.local</code> from{" "}
-              <code className="text-white">.env.example</code> with your Firebase Web App credentials before signing in.
+          <div className="mt-6 border border-[#D4D4D4] bg-[#F5F5F5] p-4 text-xs leading-relaxed text-[#333333]">
+            <p className="font-medium text-[#111111]">Firebase Configuration Required</p>
+            <p className="mt-1 text-[#555555]">
+              Create <code className="font-medium text-[#111111]">.env.local</code> from{" "}
+              <code className="font-medium text-[#111111]">.env.example</code> with your Firebase Web App credentials (or configure GitHub Secrets) before signing in.
             </p>
           </div>
         )}
@@ -88,9 +89,9 @@ export function AdminLoginPage() {
         {displayError && (
           <div
             role="alert"
-            className="mt-6 flex items-start gap-2.5 border border-[#444444] bg-[#080808] p-3.5 text-xs leading-relaxed text-white"
+            className="mt-6 flex items-start gap-2.5 border border-[#111111] bg-[#F5F5F5] p-3.5 text-xs leading-relaxed text-[#111111]"
           >
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#C5C5C5]" />
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#111111]" />
             <span>{displayError}</span>
           </div>
         )}
@@ -99,7 +100,7 @@ export function AdminLoginPage() {
           <div>
             <label
               htmlFor="admin-email"
-              className="block text-[11px] tracking-[0.2em] text-[#A1A1A1] uppercase"
+              className="block text-[11px] font-medium tracking-[0.2em] text-[#4A4A4A] uppercase"
             >
               Administrator Email
             </label>
@@ -111,14 +112,14 @@ export function AdminLoginPage() {
               onChange={(e) => setEmail(e.target.value)}
               placeholder="admin@zyvn.com"
               disabled={!isFirebaseConfigured || submitting}
-              className="mt-2 w-full border border-[#2B2B2B] bg-[#080808] px-4 py-3 text-sm text-white placeholder-[#5C5C5C] focus:border-[#C5C5C5] focus:outline-none disabled:opacity-50"
+              className="mt-2 w-full border border-[#D4D4D4] bg-[#FAFAFA] px-4 py-3 text-sm text-[#111111] placeholder-[#888888] transition-colors focus:border-[#111111] focus:bg-white focus:outline-none disabled:opacity-50"
             />
           </div>
 
           <div>
             <label
               htmlFor="admin-password"
-              className="block text-[11px] tracking-[0.2em] text-[#A1A1A1] uppercase"
+              className="block text-[11px] font-medium tracking-[0.2em] text-[#4A4A4A] uppercase"
             >
               Password
             </label>
@@ -131,13 +132,13 @@ export function AdminLoginPage() {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter password"
                 disabled={!isFirebaseConfigured || submitting}
-                className="w-full border border-[#2B2B2B] bg-[#080808] py-3 pr-11 pl-4 text-sm text-white placeholder-[#5C5C5C] focus:border-[#C5C5C5] focus:outline-none disabled:opacity-50"
+                className="w-full border border-[#D4D4D4] bg-[#FAFAFA] py-3 pr-11 pl-4 text-sm text-[#111111] placeholder-[#888888] transition-colors focus:border-[#111111] focus:bg-white focus:outline-none disabled:opacity-50"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute top-1/2 right-3 -translate-y-1/2 p-1 text-[#A1A1A1] hover:text-white"
+                className="absolute top-1/2 right-3 -translate-y-1/2 p-1 text-[#555555] hover:text-[#111111]"
               >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
@@ -147,7 +148,7 @@ export function AdminLoginPage() {
           <button
             type="submit"
             disabled={!isFirebaseConfigured || submitting || loading}
-            className="zyvn-btn flex w-full items-center justify-center gap-2 border border-white bg-white px-6 py-3.5 text-xs font-medium tracking-[0.22em] text-[#080808] uppercase hover:bg-[#E5E5E5] disabled:cursor-not-allowed disabled:opacity-50"
+            className="zyvn-btn flex w-full items-center justify-center gap-2 border border-[#111111] bg-[#111111] px-6 py-3.5 text-xs font-medium tracking-[0.22em] text-white uppercase hover:bg-[#2A2A2A] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {submitting ? (
               <>
