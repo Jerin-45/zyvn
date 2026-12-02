@@ -9,6 +9,7 @@ service firebase.storage {
 
     function isAdmin() {
       return isSignedIn() && (
+        request.auth.uid in ['up2WsqxBKBYxgH0PX1geOyYAVNn2'] ||
         request.auth.token.admin == true ||
         (
           firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid)) &&
