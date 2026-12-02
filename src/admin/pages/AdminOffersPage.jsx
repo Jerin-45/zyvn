@@ -52,6 +52,7 @@ export function AdminOffersPage() {
   const [editingId, setEditingId] = useState("");
   const [form, setForm] = useState(EMPTY_FORM);
   const [removedBannerPath, setRemovedBannerPath] = useState("");
+  const [uploadingBanner, setUploadingBanner] = useState(false);
   const [saving, setSaving] = useState(false);
 
   const [deleteTarget, setDeleteTarget] = useState(null);
@@ -321,6 +322,7 @@ export function AdminOffersPage() {
             multiple={false}
             label="Promotional Banner Image"
             images={form.bannerImages}
+            onUploadingChange={setUploadingBanner}
             onChange={(next) =>
               setForm((prev) => ({
                 ...prev,
@@ -442,23 +444,29 @@ export function AdminOffersPage() {
           <div className="flex flex-wrap justify-end gap-3 border-t border-[#ECECEC] pt-4">
             <button
               type="button"
-              disabled={saving}
+              disabled={saving || uploadingBanner}
               onClick={(e) => handleSaveOffer(e, "draft")}
-              className="zyvn-btn border border-[#D4D4D4] bg-white px-5 py-2.5 text-xs tracking-[0.16em] text-[#111111] uppercase hover:border-[#111111]"
+              className="zyvn-btn border border-[#D4D4D4] bg-white px-5 py-2.5 text-xs tracking-[0.16em] text-[#111111] uppercase hover:border-[#111111] disabled:opacity-50"
             >
               Save Draft
             </button>
             <button
               type="submit"
-              disabled={saving}
-              className="zyvn-btn inline-flex items-center gap-2 border border-[#111111] bg-[#111111] px-6 py-2.5 text-xs font-medium tracking-[0.18em] text-white uppercase hover:bg-[#2A2A2A]"
+              disabled={saving || uploadingBanner}
+              className="zyvn-btn inline-flex items-center gap-2 border border-[#111111] bg-[#111111] px-6 py-2.5 text-xs font-medium tracking-[0.18em] text-white uppercase hover:bg-[#2A2A2A] disabled:opacity-50"
             >
-              {saving ? (
+              {saving || uploadingBanner ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
                 <Save className="h-4 w-4" />
               )}
-              <span>{saving ? "Saving..." : "Save Offer"}</span>
+              <span>
+                {saving
+                  ? "Saving..."
+                  : uploadingBanner
+                  ? "Uploading Banner..."
+                  : "Save Offer"}
+              </span>
             </button>
           </div>
         </form>

@@ -1,7 +1,6 @@
 import { initializeApp, getApps } from "firebase/app";
 import { getAuth, browserLocalPersistence, setPersistence } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
-import { getStorage } from "firebase/storage";
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "",
@@ -13,13 +12,7 @@ const firebaseConfig = {
   measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID || "",
 };
 
-const REQUIRED_KEYS = [
-  "apiKey",
-  "authDomain",
-  "projectId",
-  "storageBucket",
-  "appId",
-];
+const REQUIRED_KEYS = ["apiKey", "authDomain", "projectId", "appId"];
 
 export const isFirebaseConfigured = REQUIRED_KEYS.every(
   (key) => Boolean(firebaseConfig[key] && !String(firebaseConfig[key]).startsWith("your_"))
@@ -33,7 +26,6 @@ export const allowedAdminUids = (import.meta.env.VITE_ADMIN_UIDS || "")
 let app = null;
 let auth = null;
 let db = null;
-let storage = null;
 
 if (isFirebaseConfigured) {
   app = getApps().length > 0 ? getApps()[0] : initializeApp(firebaseConfig);
@@ -42,7 +34,6 @@ if (isFirebaseConfigured) {
     // Fallback gracefully if persistence is restricted by browser privacy mode
   });
   db = getFirestore(app);
-  storage = getStorage(app);
 }
 
-export { app, auth, db, storage, firebaseConfig };
+export { app, auth, db, firebaseConfig };

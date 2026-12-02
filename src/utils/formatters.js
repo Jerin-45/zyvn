@@ -1,4 +1,5 @@
 import { siteConfig } from "../config/siteConfig";
+import { optimizeCloudinaryUrl } from "../services/storageService";
 
 /**
  * Formats a raw numeric amount using live settings or siteConfig defaults.
@@ -54,7 +55,10 @@ export function formatProductPrice(product, currencySettings = null) {
  */
 export function resolveAssetUrl(path) {
   if (!path || typeof path !== "string") return "";
-  if (/^https?:\/\//i.test(path) || path.startsWith("data:") || path.startsWith("blob:")) {
+  if (/^https?:\/\//i.test(path)) {
+    return optimizeCloudinaryUrl(path);
+  }
+  if (path.startsWith("data:") || path.startsWith("blob:")) {
     return path;
   }
   const base = import.meta.env.BASE_URL || "/";

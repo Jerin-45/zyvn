@@ -1,16 +1,24 @@
-import { useState } from "react";
-import { UploadCloud, X, AlertCircle, Star, Loader2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import {
+  UploadCloud,
+  X,
+  AlertCircle,
+  Star,
+  Loader2,
+  RotateCcw,
+} from "lucide-react";
+import { isCloudinaryConfigured } from "../../config/cloudinaryConfig";
 import {
   uploadImageWithProgress,
   validateImageFile,
 } from "../../services/storageService";
 
 /**
- * Reusable Firebase Storage Image Uploader
+ * Reusable Cloudinary Image Uploader
  * --------------------------------------------------------------------------
- * - Validates file type and max 5MB size before upload
- * - Displays immediate preview & upload progress percentage
- * - Tracks removed existing storage paths without deleting until parent save succeeds
+ * - Validates file type (JPG, PNG, WebP, AVIF) and max 5MB size before upload
+ * - Displays immediate preview, real-time progress bar, retry & remove controls
+ * - Automatically notifies parent via `onUploadingChange` while uploads are active
  */
 export function ImageUploader({
   folder = "products",
@@ -22,59 +30,96 @@ export function ImageUploader({
   label = "Product Images",
   helperText = "Upload JPG, PNG, WebP, or AVIF images (max 5 MB each).",
 }) {
-  const [uploads, setUploads] = useState([]); // { id, name, previewUrl, progress, error }
-  const [uploadError, setUploadError] = useState("");
+  const [uploads, setUploads] = useState([]); // { id, file, name, previewUrl, progress, status: 'uploading' | 'error', error }
+  const [validationError, setValidationError] = useState("");
+
+  useEffect(() => {
+    const active = uploads.some((u) => u.status === "uploading");
+    if (onUploadingChange) onUploadingChange(active);
+  }, [uploads, onUploadingChange]);
+
+  async function executeUpload(item) {
+    setUploads((prev) =>
+      prev.map((u) =>
+        u.id === item.id
+          ? { ...u, status: "uploading", progress: 0, error: "" }
+          : u
+      )
+    );
+
+    try {
+      const uploaded = await uploadImageWithProgress(item.file, folder, (pct) => {
+        setUploads((prev) =>
+          prev.map((u) => (u.id === item.id ? { ...u, progress: pct } : u))
+        );
+      });
+
+      if (multiple) {
+        onChange((prevImages) => [...prevImages, uploaded]);
+      } else {
+        if (images[0]?.path && onMarkPathForDeletion) {
+          onMarkPathForDeletion(images[0].path);
+        }
+        onChange([uploaded]);
+      }
+
+      URL.revokeObjectURL(item.previewUrl);
+      setUploads((prev) => prev.filter((u) => u.id !== item.id));
+    } catch (err) {
+      setUploads((prev) =>
+        prev.map((u) =>
+          u.id === item.id
+            ? {
+                ...u,
+                status: "error",
+                error: err?.message || `Failed to upload ${item.name}.`,
+              }
+            : u
+        )
+      );
+    }
+  }
 
   async function handleFileSelect(event) {
     const fileList = Array.from(event.target.files || []);
     event.target.value = "";
     if (fileList.length === 0) return;
 
-    setUploadError("");
-    if (onUploadingChange) onUploadingChange(true);
+    setValidationError("");
     const filesToProcess = multiple ? fileList : [fileList[0]];
+    const queuedItems = [];
 
-    try {
-      for (const file of filesToProcess) {
-        const validationError = validateImageFile(file);
-        if (validationError) {
-          setUploadError(validationError);
-          continue;
-        }
-
-        const tempId = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-        const previewUrl = URL.createObjectURL(file);
-
-        setUploads((prev) => [
-          ...prev,
-          { id: tempId, name: file.name, previewUrl, progress: 0 },
-        ]);
-
-        try {
-          const uploaded = await uploadImageWithProgress(file, folder, (pct) => {
-            setUploads((prev) =>
-              prev.map((u) => (u.id === tempId ? { ...u, progress: pct } : u))
-            );
-          });
-
-          if (multiple) {
-            onChange((prevImages) => [...prevImages, uploaded]);
-          } else {
-            if (images[0]?.path && onMarkPathForDeletion) {
-              onMarkPathForDeletion(images[0].path);
-            }
-            onChange([uploaded]);
-          }
-        } catch (err) {
-          setUploadError(err?.message || `Failed to upload ${file.name}.`);
-        } finally {
-          URL.revokeObjectURL(previewUrl);
-          setUploads((prev) => prev.filter((u) => u.id !== tempId));
-        }
+    for (const file of filesToProcess) {
+      const errMsg = validateImageFile(file);
+      if (errMsg) {
+        setValidationError(errMsg);
+        continue;
       }
-    } finally {
-      if (onUploadingChange) onUploadingChange(false);
+
+      queuedItems.push({
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        file,
+        name: file.name,
+        previewUrl: URL.createObjectURL(file),
+        progress: 0,
+        status: "uploading",
+        error: "",
+      });
     }
+
+    if (queuedItems.length === 0) return;
+
+    setUploads((prev) => [...prev, ...queuedItems]);
+    await Promise.all(queuedItems.map((item) => executeUpload(item)));
+  }
+
+  function handleRetry(item) {
+    executeUpload(item);
+  }
+
+  function handleDismissFailed(item) {
+    URL.revokeObjectURL(item.previewUrl);
+    setUploads((prev) => prev.filter((u) => u.id !== item.id));
   }
 
   function handleRemoveImage(index) {
@@ -102,59 +147,116 @@ export function ImageUploader({
         <span className="text-[11px] text-[#666666]">{helperText}</span>
       </div>
 
+      {!isCloudinaryConfigured && (
+        <div className="flex items-start gap-2.5 border border-[#111111] bg-[#F5F5F5] p-3.5 text-xs leading-relaxed text-[#111111]">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <div>
+            <p className="font-medium">Cloudinary Image Storage Required</p>
+            <p className="mt-0.5 text-[#555555]">
+              Set{" "}
+              <code className="font-medium text-[#111111]">
+                VITE_CLOUDINARY_CLOUD_NAME
+              </code>{" "}
+              and{" "}
+              <code className="font-medium text-[#111111]">
+                VITE_CLOUDINARY_UPLOAD_PRESET
+              </code>{" "}
+              in <code className="font-medium text-[#111111]">.env.local</code>{" "}
+              (and GitHub Secrets) to enable image uploads.
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* Dropzone / Picker */}
-      <label className="flex cursor-pointer flex-col items-center justify-center border border-dashed border-[#C5C5C5] bg-[#FAFAFA] px-6 py-8 text-center transition-colors hover:border-[#111111] hover:bg-[#F5F5F5]">
+      <label
+        className={`flex flex-col items-center justify-center border border-dashed px-6 py-8 text-center transition-colors ${
+          isCloudinaryConfigured
+            ? "cursor-pointer border-[#C5C5C5] bg-[#FAFAFA] hover:border-[#111111] hover:bg-[#F5F5F5]"
+            : "cursor-not-allowed border-[#DEDEDE] bg-[#F8F8F8] opacity-65"
+        }`}
+      >
         <UploadCloud className="h-7 w-7 stroke-[1.4] text-[#111111]" />
         <span className="mt-2.5 text-xs font-medium tracking-[0.16em] text-[#111111] uppercase">
           {multiple ? "Click to Upload Images" : "Click to Upload Image"}
         </span>
         <span className="mt-1 text-xs text-[#666666]">
-          JPG, PNG, WebP, or AVIF — up to 5 MB per file
+          JPG, PNG, WebP, or AVIF — up to 5 MB per file (auto-optimized)
         </span>
         <input
           type="file"
           accept="image/jpeg,image/png,image/webp,image/avif"
           multiple={multiple}
+          disabled={!isCloudinaryConfigured}
           onChange={handleFileSelect}
           className="sr-only"
         />
       </label>
 
-      {uploadError && (
-        <div className="flex items-start gap-2.5 border border-[#D4D4D4] bg-[#F5F5F5] p-3 text-xs text-[#111111]">
+      {validationError && (
+        <div className="flex items-start gap-2.5 border border-[#111111] bg-[#F5F5F5] p-3 text-xs text-[#111111]">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#111111]" />
-          <span>{uploadError}</span>
+          <span>{validationError}</span>
         </div>
       )}
 
-      {/* Active Upload Progress Previews */}
+      {/* Active & Failed Upload Queue Previews */}
       {uploads.length > 0 && (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {uploads.map((item) => (
             <div
               key={item.id}
-              className="relative overflow-hidden border border-[#E0E0E0] bg-[#080808] p-2"
+              className="relative flex flex-col justify-between overflow-hidden border border-[#E0E0E0] bg-[#080808] p-2"
             >
               <img
                 src={item.previewUrl}
                 alt={item.name}
-                className="aspect-square w-full object-contain opacity-65"
+                className={`aspect-square w-full object-contain ${
+                  item.status === "error" ? "opacity-45" : "opacity-75"
+                }`}
               />
-              <div className="mt-2 space-y-1">
-                <div className="flex items-center justify-between text-[10px] text-white">
-                  <span className="inline-flex items-center gap-1 truncate">
-                    <Loader2 className="h-3 w-3 animate-spin" />
-                    Uploading
-                  </span>
-                  <span>{item.progress}%</span>
+
+              {item.status === "uploading" ? (
+                <div className="mt-2 space-y-1">
+                  <div className="flex items-center justify-between text-[10px] text-white">
+                    <span className="inline-flex items-center gap-1 truncate">
+                      <Loader2 className="h-3 w-3 animate-spin" />
+                      Uploading
+                    </span>
+                    <span>{item.progress}%</span>
+                  </div>
+                  <div className="h-1 w-full bg-[#262626]">
+                    <div
+                      className="h-full bg-white transition-all duration-200"
+                      style={{ width: `${item.progress}%` }}
+                    />
+                  </div>
                 </div>
-                <div className="h-1 w-full bg-[#262626]">
-                  <div
-                    className="h-full bg-white transition-all duration-200"
-                    style={{ width: `${item.progress}%` }}
-                  />
+              ) : (
+                <div className="mt-2 space-y-2 border-t border-[#262626] pt-2">
+                  <p className="line-clamp-2 text-[10px] leading-snug text-[#C5C5C5]">
+                    {item.error}
+                  </p>
+                  <div className="flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleRetry(item)}
+                      className="inline-flex items-center gap-1 border border-white bg-white px-2 py-1 text-[10px] font-medium tracking-[0.12em] text-[#080808] uppercase hover:bg-[#E5E5E5]"
+                    >
+                      <RotateCcw className="h-2.5 w-2.5" />
+                      <span>Retry</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDismissFailed(item)}
+                      aria-label="Remove failed upload"
+                      className="inline-flex h-6 w-6 items-center justify-center text-[#A1A1A1] hover:text-white"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           ))}
         </div>

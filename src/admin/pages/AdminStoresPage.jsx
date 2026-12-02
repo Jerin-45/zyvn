@@ -16,6 +16,7 @@ export function AdminStoresPage() {
   const [store2, setStore2] = useState(DEFAULT_STORE_TEMPLATES[1]);
   const [loading, setLoading] = useState(true);
   const [savingId, setSavingId] = useState("");
+  const [uploadingStoreId, setUploadingStoreId] = useState("");
   const [savedId, setSavedId] = useState("");
   const [error, setError] = useState("");
 
@@ -191,6 +192,9 @@ export function AdminStoresPage() {
           multiple={false}
           label="Store Photo (Optional)"
           images={store.image ? [{ url: store.image, path: "" }] : []}
+          onUploadingChange={(isUp) =>
+            setUploadingStoreId(isUp ? store.id : "")
+          }
           onChange={(next) => {
             const arr = typeof next === "function" ? next([]) : next;
             setStore({ ...store, image: arr[0]?.url || "" });
@@ -199,11 +203,21 @@ export function AdminStoresPage() {
 
         <button
           type="submit"
-          disabled={Boolean(savingId)}
+          disabled={Boolean(savingId) || uploadingStoreId === store.id}
           className="zyvn-btn inline-flex w-full items-center justify-center gap-2 border border-[#111111] bg-[#111111] px-6 py-3 text-xs font-medium tracking-[0.2em] text-white uppercase hover:bg-[#2A2A2A] disabled:opacity-50"
         >
-          {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-          <span>{isSaving ? "Saving..." : `Save ${numberLabel}`}</span>
+          {isSaving || uploadingStoreId === store.id ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <Save className="h-4 w-4" />
+          )}
+          <span>
+            {isSaving
+              ? "Saving..."
+              : uploadingStoreId === store.id
+              ? "Uploading Image..."
+              : `Save ${numberLabel}`}
+          </span>
         </button>
       </form>
     );

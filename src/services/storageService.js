@@ -1,10 +1,7 @@
 import {
-  deleteObject,
-  getDownloadURL,
-  ref,
-  uploadBytesResumable,
-} from "firebase/storage";
-import { storage, isFirebaseConfigured } from "../firebase/config";
+  cloudinaryConfig,
+  isCloudinaryConfigured,
+} from "../config/cloudinaryConfig";
 
 export const ALLOWED_IMAGE_TYPES = [
   "image/jpeg",
@@ -30,21 +27,34 @@ export function validateImageFile(file) {
   return null;
 }
 
-function sanitizeFileName(name) {
-  return String(name || "image")
-    .toLowerCase()
-    .replace(/[^a-z0-9.\-_]/g, "-")
-    .replace(/-+/g, "-");
+/**
+ * Injects Cloudinary automatic format & quality optimization (`f_auto,q_auto`)
+ * into standard Cloudinary delivery URLs without altering dimensions or aspect ratio.
+ */
+export function optimizeCloudinaryUrl(url) {
+  if (!url || typeof url !== "string") return "";
+  if (!url.includes("res.cloudinary.com") || !url.includes("/image/upload/")) {
+    return url;
+  }
+  if (url.includes("/image/upload/f_auto") || url.includes("/image/upload/q_auto")) {
+    return url;
+  }
+  return url.replace("/image/upload/", "/image/upload/f_auto,q_auto/");
 }
 
 /**
- * Uploads a single validated image to Firebase Storage with progress callback.
- * Returns `{ url, path }`.
+ * Uploads a single validated image directly to Cloudinary using an unsigned
+ * upload preset, with real-time progress events and timeout handling.
+ * Returns `{ url, path }` where `path` is Cloudinary's `public_id`.
  */
 export function uploadImageWithProgress(file, folder = "products", onProgress) {
   return new Promise((resolve, reject) => {
-    if (!isFirebaseConfigured || !storage) {
-      reject(new Error("Firebase Storage is not configured."));
+    if (!isCloudinaryConfigured) {
+      reject(
+        new Error(
+          "Cloudinary is not configured yet. Set VITE_CLOUDINARY_CLOUD_NAME and VITE_CLOUDINARY_UPLOAD_PRESET in .env.local."
+        )
+      );
       return;
     }
 
@@ -54,58 +64,84 @@ export function uploadImageWithProgress(file, folder = "products", onProgress) {
       return;
     }
 
-    const uniqueName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${sanitizeFileName(
-      file.name
-    )}`;
-    const storagePath = `${folder}/${uniqueName}`;
-    const storageRef = ref(storage, storagePath);
+    const endpoint = `https://api.cloudinary.com/v1_1/${encodeURIComponent(
+      cloudinaryConfig.cloudName
+    )}/image/upload`;
 
-    const task = uploadBytesResumable(storageRef, file, {
-      contentType: file.type,
-    });
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("upload_preset", cloudinaryConfig.uploadPreset);
+    formData.append("folder", `${cloudinaryConfig.folderPrefix}/${folder}`);
 
-    task.on(
-      "state_changed",
-      (snapshot) => {
-        if (onProgress && snapshot.totalBytes > 0) {
-          const pct = Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100);
-          onProgress(pct);
-        }
-      },
-      (err) => {
-        if (err?.code === "storage/unauthorized") {
-          reject(
-            new Error(
-              "Upload denied by Firebase Storage Rules. Ensure your account is verified as an administrator."
-            )
-          );
-        } else {
-          reject(new Error(err?.message || "Failed to upload image."));
-        }
-      },
-      async () => {
-        try {
-          const url = await getDownloadURL(task.snapshot.ref);
-          resolve({ url, path: storagePath });
-        } catch (urlErr) {
-          reject(new Error(urlErr?.message || "Uploaded image, but failed to retrieve URL."));
-        }
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", endpoint, true);
+    xhr.timeout = cloudinaryConfig.uploadTimeoutMs;
+
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable && event.total > 0 && onProgress) {
+        const pct = Math.min(99, Math.round((event.loaded / event.total) * 100));
+        onProgress(pct);
       }
-    );
+    };
+
+    xhr.onload = () => {
+      let data = null;
+      try {
+        data = JSON.parse(xhr.responseText);
+      } catch {
+        data = null;
+      }
+
+      if (xhr.status >= 200 && xhr.status < 300 && data?.secure_url) {
+        if (onProgress) onProgress(100);
+        resolve({
+          url: optimizeCloudinaryUrl(data.secure_url),
+          path: data.public_id || "",
+        });
+        return;
+      }
+
+      const apiMsg = data?.error?.message;
+      if (xhr.status === 400 || xhr.status === 401 || xhr.status === 403) {
+        reject(
+          new Error(
+            apiMsg ||
+              "Cloudinary rejected the upload. Verify your Cloud Name and Unsigned Upload Preset settings."
+          )
+        );
+        return;
+      }
+
+      reject(
+        new Error(apiMsg || `Upload failed with status ${xhr.status}. Please retry.`)
+      );
+    };
+
+    xhr.onerror = () => {
+      reject(
+        new Error(
+          "Network error while uploading image to Cloudinary. Check your internet connection and retry."
+        )
+      );
+    };
+
+    xhr.ontimeout = () => {
+      reject(
+        new Error(
+          "Image upload timed out after 45 seconds. Please check your connection or use a smaller image and retry."
+        )
+      );
+    };
+
+    xhr.send(formData);
   });
 }
 
 /**
- * Deletes an image from Firebase Storage by its storage path.
- * Ignores missing objects so cleanup never blocks Firestore operations.
+ * Removes image reference safely.
+ * Note: Unsigned client-side Cloudinary presets cannot securely delete remote
+ * assets because Cloudinary destroy calls require the API Secret (kept server-side).
  */
-export async function deleteStorageImage(storagePath) {
-  if (!storagePath || !storage || !isFirebaseConfigured) return;
-  try {
-    await deleteObject(ref(storage, storagePath));
-  } catch (err) {
-    if (err?.code !== "storage/object-not-found") {
-      console.warn("Storage image cleanup warning:", err?.message || err);
-    }
-  }
+export async function deleteStorageImage() {
+  return;
 }
