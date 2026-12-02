@@ -12,6 +12,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { isFirebaseConfigured } from "../../firebase/config";
+import { useAuth } from "../../context/AuthContext";
 import { subscribeAllProducts } from "../../services/productService";
 import { subscribeAllOffers, computeOfferEffectiveStatus } from "../../services/offerService";
 import { subscribeAdminSettings, subscribePublicSettings } from "../../services/settingsService";
@@ -21,6 +22,7 @@ import { useDocumentTitle } from "../../hooks/useDocumentTitle";
 export function AdminDashboardPage() {
   useDocumentTitle("Admin Dashboard", "ZYVN Footwear Management Overview.");
 
+  const { user, adminMethod } = useAuth();
   const [products, setProducts] = useState([]);
   const [offers, setOffers] = useState([]);
   const [publicSettings, setPublicSettings] = useState(null);
@@ -41,6 +43,17 @@ export function AdminDashboardPage() {
       if (loadedProducts && loadedOffers) setLoading(false);
     };
 
+    // Prevent indefinite spinner if Firestore network/database is unreachable
+    const timeoutId = setTimeout(() => {
+      if (!loadedProducts || !loadedOffers) {
+        setLoading(false);
+        setError((prev) =>
+          prev ||
+          "Firestore is taking longer than expected to respond. Verify Firestore Database is created in Firebase Console (project zyvn-86f03) and rules are published."
+        );
+      }
+    }, 6000);
+
     const unsubProducts = subscribeAllProducts(
       (items) => {
         setProducts(items);
@@ -48,7 +61,11 @@ export function AdminDashboardPage() {
         markLoaded();
       },
       (err) => {
-        setError(err?.message || "Failed to load products from Firestore.");
+        setError(
+          err?.code === "permission-denied"
+            ? `Permission denied by Firestore rules. Create /admins/${user?.uid} with { active: true } in Firestore and publish firebase/firestore.rules.`
+            : err?.message || "Failed to load products from Firestore."
+        );
         loadedProducts = true;
         markLoaded();
       }
@@ -61,7 +78,11 @@ export function AdminDashboardPage() {
         markLoaded();
       },
       (err) => {
-        setError(err?.message || "Failed to load offers from Firestore.");
+        setError(
+          err?.code === "permission-denied"
+            ? `Permission denied by Firestore rules. Create /admins/${user?.uid} with { active: true } in Firestore and publish firebase/firestore.rules.`
+            : err?.message || "Failed to load offers from Firestore."
+        );
         loadedOffers = true;
         markLoaded();
       }
@@ -78,12 +99,13 @@ export function AdminDashboardPage() {
     );
 
     return () => {
+      clearTimeout(timeoutId);
       unsubProducts();
       unsubOffers();
       unsubAdmin();
       unsubPublic();
     };
-  }, []);
+  }, [user?.uid]);
 
   const stats = useMemo(() => {
     const totalProducts = products.length;
@@ -173,6 +195,14 @@ export function AdminDashboardPage() {
           <span>Add Product</span>
         </Link>
       </div>
+
+      {adminMethod === "uid_allowlist" && !error && (
+        <div className="border border-[#D4D4D4] bg-white p-4 text-xs leading-relaxed text-[#4A4A4A]">
+          Signed in via <code>VITE_ADMIN_UIDS</code>. For Firestore & Storage write permissions, ensure{" "}
+          <code className="font-medium text-[#111111]">/admins/{user?.uid}</code> exists in Firestore with{" "}
+          <code>{"{ active: true }"}</code>.
+        </div>
+      )}
 
       {error && (
         <div className="border border-[#D4D4D4] bg-white p-4 text-xs text-[#111111]">

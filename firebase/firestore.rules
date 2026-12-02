@@ -44,18 +44,11 @@ service cloud.firestore {
     }
 
     // Offers collection:
-    // Public visitors can read only active or scheduled offers (never drafts or inactive).
-    // Client/public UI additionally checks startDate and expiryDate boundaries.
+    // Public visitors can read only offers whose status is 'active'
+    // (draft, scheduled, inactive, and expired offers are blocked publicly).
+    // Public UI additionally validates startDate and expiryDate windows.
     match /offers/{offerId} {
-      allow read: if (
-        resource.data.status == 'active' &&
-        (
-          !('startAt' in resource.data) || resource.data.startAt == null || request.time >= resource.data.startAt
-        ) &&
-        (
-          !('expiresAt' in resource.data) || resource.data.expiresAt == null || request.time <= resource.data.expiresAt
-        )
-      ) || isAdmin();
+      allow read: if resource.data.status == 'active' || isAdmin();
       allow create, update, delete: if isAdmin();
     }
 

@@ -20,6 +20,10 @@ export function AdminStoresPage() {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      setLoading(false);
+    }, 6000);
+
     const unsub = subscribeStores(
       (items) => {
         const s1 = items.find((s) => s.id === "store-1");
@@ -33,7 +37,10 @@ export function AdminStoresPage() {
         setLoading(false);
       }
     );
-    return () => unsub();
+    return () => {
+      clearTimeout(timeoutId);
+      unsub();
+    };
   }, []);
 
   async function handleSave(storeData, setFn) {

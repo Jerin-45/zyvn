@@ -27,6 +27,7 @@ export function AdminProductFormPage() {
 
   const [categories, setCategories] = useState([]);
   const [loadingProduct, setLoadingProduct] = useState(isEditing);
+  const [uploadingImages, setUploadingImages] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -340,6 +341,7 @@ export function AdminProductFormPage() {
             multiple
             images={images}
             onChange={setImages}
+            onUploadingChange={setUploadingImages}
             onMarkPathForDeletion={(path) =>
               setRemovedPaths((prev) => [...prev, path])
             }
@@ -505,7 +507,7 @@ export function AdminProductFormPage() {
         <div className="flex flex-wrap items-center justify-end gap-3">
           <button
             type="button"
-            disabled={saving}
+            disabled={saving || uploadingImages}
             onClick={(e) => handleSubmit(e, "draft")}
             className="zyvn-btn border border-[#D4D4D4] bg-white px-6 py-3.5 text-xs tracking-[0.18em] text-[#111111] uppercase hover:border-[#111111] disabled:opacity-50"
           >
@@ -514,13 +516,18 @@ export function AdminProductFormPage() {
 
           <button
             type="submit"
-            disabled={saving}
+            disabled={saving || uploadingImages}
             className="zyvn-btn inline-flex items-center gap-2 border border-[#111111] bg-[#111111] px-7 py-3.5 text-xs font-medium tracking-[0.2em] text-white uppercase hover:bg-[#2A2A2A] disabled:opacity-50"
           >
             {saving ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
                 <span>Saving...</span>
+              </>
+            ) : uploadingImages ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                <span>Uploading Images...</span>
               </>
             ) : (
               <>

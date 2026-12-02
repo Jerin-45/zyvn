@@ -41,6 +41,15 @@ export function AdminProductsPage() {
   const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      setLoading((prev) => {
+        if (prev) {
+          setError((e) => e || "Firestore is taking longer than expected to respond.");
+        }
+        return false;
+      });
+    }, 6000);
+
     const unsubProducts = subscribeAllProducts(
       (items) => {
         setProducts(items);
@@ -63,6 +72,7 @@ export function AdminProductsPage() {
     );
 
     return () => {
+      clearTimeout(timeoutId);
       unsubProducts();
       unsubCategories();
       unsubSettings();

@@ -18,6 +18,7 @@ export function ImageUploader({
   images = [], // array of { url, path }
   onChange,
   onMarkPathForDeletion,
+  onUploadingChange,
   label = "Product Images",
   helperText = "Upload JPG, PNG, WebP, or AVIF images (max 5 MB each).",
 }) {
@@ -30,45 +31,49 @@ export function ImageUploader({
     if (fileList.length === 0) return;
 
     setUploadError("");
+    if (onUploadingChange) onUploadingChange(true);
     const filesToProcess = multiple ? fileList : [fileList[0]];
 
-    for (const file of filesToProcess) {
-      const validationError = validateImageFile(file);
-      if (validationError) {
-        setUploadError(validationError);
-        continue;
-      }
-
-      const tempId = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-      const previewUrl = URL.createObjectURL(file);
-
-      setUploads((prev) => [
-        ...prev,
-        { id: tempId, name: file.name, previewUrl, progress: 0 },
-      ]);
-
-      try {
-        const uploaded = await uploadImageWithProgress(file, folder, (pct) => {
-          setUploads((prev) =>
-            prev.map((u) => (u.id === tempId ? { ...u, progress: pct } : u))
-          );
-        });
-
-        if (multiple) {
-          onChange((prevImages) => [...prevImages, uploaded]);
-        } else {
-          // Mark previous single image for deletion AFTER Firestore save
-          if (images[0]?.path && onMarkPathForDeletion) {
-            onMarkPathForDeletion(images[0].path);
-          }
-          onChange([uploaded]);
+    try {
+      for (const file of filesToProcess) {
+        const validationError = validateImageFile(file);
+        if (validationError) {
+          setUploadError(validationError);
+          continue;
         }
-      } catch (err) {
-        setUploadError(err?.message || `Failed to upload ${file.name}.`);
-      } finally {
-        URL.revokeObjectURL(previewUrl);
-        setUploads((prev) => prev.filter((u) => u.id !== tempId));
+
+        const tempId = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+        const previewUrl = URL.createObjectURL(file);
+
+        setUploads((prev) => [
+          ...prev,
+          { id: tempId, name: file.name, previewUrl, progress: 0 },
+        ]);
+
+        try {
+          const uploaded = await uploadImageWithProgress(file, folder, (pct) => {
+            setUploads((prev) =>
+              prev.map((u) => (u.id === tempId ? { ...u, progress: pct } : u))
+            );
+          });
+
+          if (multiple) {
+            onChange((prevImages) => [...prevImages, uploaded]);
+          } else {
+            if (images[0]?.path && onMarkPathForDeletion) {
+              onMarkPathForDeletion(images[0].path);
+            }
+            onChange([uploaded]);
+          }
+        } catch (err) {
+          setUploadError(err?.message || `Failed to upload ${file.name}.`);
+        } finally {
+          URL.revokeObjectURL(previewUrl);
+          setUploads((prev) => prev.filter((u) => u.id !== tempId));
+        }
       }
+    } finally {
+      if (onUploadingChange) onUploadingChange(false);
     }
   }
 
