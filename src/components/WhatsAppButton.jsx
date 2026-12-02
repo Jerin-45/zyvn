@@ -22,13 +22,17 @@ export function WhatsAppButton({
   const { configured, url } = buildWhatsAppUrl(message, customNumber);
 
   const baseStyles =
-    "inline-flex items-center justify-center gap-2.5 px-6 py-3.5 text-xs tracking-[0.2em] uppercase transition-all duration-300";
+    "zyvn-btn inline-flex items-center justify-center gap-2.5 px-6 py-3.5 text-xs tracking-[0.2em] uppercase";
 
   const variantStyles = {
     primary:
-      "border border-[#c8bfb0] bg-[#c8bfb0] text-[#080808] font-medium hover:bg-white hover:border-white",
+      "border border-white bg-white text-[#080808] font-medium hover:bg-[#E5E5E5] hover:border-[#E5E5E5]",
     outline:
-      "border border-[#333333] bg-transparent text-white hover:border-[#c8bfb0] hover:text-[#c8bfb0]",
+      "border border-[#C5C5C5]/40 bg-transparent text-white hover:border-white hover:bg-white hover:text-[#080808]",
+    lightSolid:
+      "border border-[#111111] bg-[#111111] text-white font-medium hover:bg-[#2A2A2A] hover:border-[#2A2A2A]",
+    lightOutline:
+      "border border-[#111111] bg-transparent text-[#111111] hover:bg-[#111111] hover:text-white",
   };
 
   async function handleCopyMessage() {
@@ -57,37 +61,60 @@ export function WhatsAppButton({
     );
   }
 
+  const isLightVariant = variant === "lightSolid" || variant === "lightOutline";
+
   return (
     <div className={`${fullWidth ? "w-full" : ""} space-y-2.5 ${className}`}>
       <button
         type="button"
         disabled
         aria-disabled="true"
-        className={`${baseStyles} w-full cursor-not-allowed border border-[#2a2a2a] bg-[#141414] text-[#a1a1a1] opacity-80`}
+        className={`${baseStyles} w-full cursor-not-allowed border opacity-80 ${
+          isLightVariant
+            ? "border-[#D4D4D4] bg-[#EFEFEF] text-[#666666]"
+            : "border-[#2a2a2a] bg-[#141414] text-[#a1a1a1]"
+        }`}
       >
         <MessageCircle className="h-4 w-4 stroke-[1.5]" />
         <span>{label}</span>
       </button>
 
-      <div className="border border-[#2a2a2a] bg-[#0d0d0d] p-3.5 text-xs leading-relaxed text-[#a1a1a1]">
+      <div
+        className={`border p-3.5 text-xs leading-relaxed ${
+          isLightVariant
+            ? "border-[#E0E0E0] bg-[#FAFAFA] text-[#555555]"
+            : "border-[#2a2a2a] bg-[#0d0d0d] text-[#a1a1a1]"
+        }`}
+      >
         <div className="flex items-start gap-2.5">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#c8bfb0]" />
+          <AlertCircle
+            className={`mt-0.5 h-4 w-4 shrink-0 ${
+              isLightVariant ? "text-[#111111]" : "text-[#C5C5C5]"
+            }`}
+          />
           <div className="space-y-2">
-            <p className="text-white/90">
+            <p className={isLightVariant ? "text-[#111111] font-medium" : "text-white/90"}>
               WhatsApp Business number is not configured yet.
             </p>
             <p>
               To activate direct WhatsApp ordering, add your number in{" "}
-              <code className="text-[#c8bfb0]">src/config/siteConfig.js</code>.
+              <code className={isLightVariant ? "text-[#111111] font-medium" : "text-[#C5C5C5]"}>
+                src/config/siteConfig.js
+              </code>
+              .
             </p>
             <button
               type="button"
               onClick={handleCopyMessage}
-              className="inline-flex items-center gap-1.5 border border-[#2c2c2c] bg-[#141414] px-3 py-1.5 text-[11px] tracking-[0.14em] text-white uppercase transition-colors hover:border-[#c8bfb0]"
+              className={`zyvn-btn inline-flex items-center gap-1.5 border px-3 py-1.5 text-[11px] tracking-[0.14em] uppercase ${
+                isLightVariant
+                  ? "border-[#111111] bg-[#111111] text-white hover:bg-[#2A2A2A]"
+                  : "border-[#2c2c2c] bg-[#141414] text-white hover:border-[#C5C5C5]"
+              }`}
             >
               {copied ? (
                 <>
-                  <Check className="h-3.5 w-3.5 text-[#c8bfb0]" />
+                  <Check className="h-3.5 w-3.5 text-[#C5C5C5]" />
                   <span>Enquiry Message Copied</span>
                 </>
               ) : (

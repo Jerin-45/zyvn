@@ -64,7 +64,7 @@ export function Footer() {
 
           {/* Shop Links */}
           <div className="lg:col-span-2 space-y-4">
-            <h3 className="text-[11px] tracking-[0.24em] text-[#c8bfb0] uppercase">
+            <h3 className="text-[11px] tracking-[0.24em] text-[#C5C5C5] uppercase">
               Shop
             </h3>
             <ul className="space-y-2.5 text-sm text-[#a1a1a1]">
@@ -104,17 +104,17 @@ export function Footer() {
 
           {/* Store Links */}
           <div className="lg:col-span-3 space-y-4">
-            <h3 className="text-[11px] tracking-[0.24em] text-[#c8bfb0] uppercase">
+            <h3 className="text-[11px] tracking-[0.24em] text-[#C5C5C5] uppercase">
               Our Stores
             </h3>
             <ul className="space-y-3 text-sm text-[#a1a1a1]">
               {stores.map((store) => (
                 <li key={store.id} className="flex items-start gap-2">
-                  <MapPin className="mt-1 h-3.5 w-3.5 shrink-0 text-[#c8bfb0]" />
+                  <MapPin className="mt-1 h-3.5 w-3.5 shrink-0 text-[#C5C5C5]" />
                   <div>
                     <Link
                       to="/stores"
-                      className="block text-white transition-colors hover:text-[#c8bfb0]"
+                      className="block text-white transition-colors hover:text-[#C5C5C5]"
                     >
                       {store.name}
                     </Link>
@@ -127,7 +127,7 @@ export function Footer() {
               <li>
                 <Link
                   to="/stores"
-                  className="inline-block pt-1 text-xs tracking-[0.18em] text-[#c8bfb0] uppercase hover:text-white"
+                  className="inline-block pt-1 text-xs tracking-[0.18em] text-[#C5C5C5] uppercase transition-colors hover:text-white"
                 >
                   Store Locator →
                 </Link>
@@ -137,7 +137,7 @@ export function Footer() {
 
           {/* Contact & Info */}
           <div className="lg:col-span-3 space-y-4">
-            <h3 className="text-[11px] tracking-[0.24em] text-[#c8bfb0] uppercase">
+            <h3 className="text-[11px] tracking-[0.24em] text-[#C5C5C5] uppercase">
               Contact & House
             </h3>
             <ul className="space-y-2.5 text-sm text-[#a1a1a1]">

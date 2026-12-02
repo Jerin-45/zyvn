@@ -217,12 +217,12 @@ export function ProductDetailPage() {
                         disabled={!sizeObj.available}
                         onClick={() => sizeObj.available && setSelectedSize(sizeObj.label)}
                         aria-disabled={!sizeObj.available}
-                        className={`border py-3 text-xs tracking-wider uppercase transition-all ${
+                        className={`zyvn-btn border py-3 text-xs tracking-wider uppercase ${
                           !sizeObj.available
                             ? "cursor-not-allowed border-[#1e1e1e] bg-[#0d0d0d] text-[#4d4d4d] line-through"
                             : isSelected
-                            ? "border-[#c8bfb0] bg-[#c8bfb0] font-medium text-[#080808]"
-                            : "border-[#2a2a2a] bg-[#141414] text-white hover:border-[#c8bfb0]"
+                            ? "border-white bg-white font-medium text-[#080808]"
+                            : "border-[#2a2a2a] bg-[#141414] text-white hover:border-[#C5C5C5]"
                         }`}
                       >
                         {sizeObj.label}
@@ -275,15 +275,15 @@ export function ProductDetailPage() {
                 type="button"
                 onClick={handleAddToBag}
                 disabled={!product.available || requiresConfiguredSize}
-                className={`inline-flex w-full items-center justify-center gap-2.5 border px-6 py-3.5 text-xs tracking-[0.2em] uppercase transition-all duration-300 ${
+                className={`zyvn-btn inline-flex w-full items-center justify-center gap-2.5 border px-6 py-3.5 text-xs tracking-[0.2em] uppercase ${
                   !product.available || requiresConfiguredSize
                     ? "cursor-not-allowed border-[#222222] bg-[#141414] text-[#666666]"
-                    : "border-[#2f2f2f] bg-[#141414] text-white hover:border-[#c8bfb0]"
+                    : "border-[#C5C5C5]/45 bg-[#141414] text-white hover:border-white hover:bg-white hover:text-[#080808]"
                 }`}
               >
                 {addedFeedback ? (
                   <>
-                    <Check className="h-4 w-4 text-[#c8bfb0]" />
+                    <Check className="h-4 w-4 text-current" />
                     <span>Added to Shopping Bag</span>
                   </>
                 ) : (

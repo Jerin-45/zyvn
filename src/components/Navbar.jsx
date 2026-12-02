@@ -43,7 +43,7 @@ export function Navbar() {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={mobileOpen}
-            className="inline-flex h-10 w-10 items-center justify-center text-white transition-colors hover:text-[#c8bfb0]"
+            className="inline-flex h-10 w-10 items-center justify-center text-white transition-colors duration-200 hover:text-[#C5C5C5]"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -66,10 +66,10 @@ export function Navbar() {
               to={item.to}
               end={item.to === "/"}
               className={({ isActive }) =>
-                `relative py-1 text-xs tracking-[0.22em] uppercase transition-colors duration-300 ${
+                `relative py-1.5 text-xs tracking-[0.22em] uppercase transition-colors duration-200 after:absolute after:right-0 after:bottom-0 after:left-0 after:h-[1px] after:origin-left after:transition-transform after:duration-300 after:ease-[cubic-bezier(0.22,1,0.36,1)] ${
                   isActive
-                    ? "text-white after:absolute after:right-0 after:bottom-0 after:left-0 after:h-[1px] after:bg-[#c8bfb0]"
-                    : "text-[#a1a1a1] hover:text-white"
+                    ? "text-white after:scale-x-100 after:bg-white"
+                    : "text-[#A1A1A1] hover:text-white after:scale-x-0 after:bg-[#C5C5C5] hover:after:scale-x-100"
                 }`
               }
             >
@@ -84,17 +84,17 @@ export function Navbar() {
             type="button"
             onClick={openDrawer}
             aria-label={`Open shopping bag (${totalQuantity} items)`}
-            className="group relative inline-flex h-10 items-center gap-2 border border-transparent px-2.5 text-white transition-colors hover:border-[#2a2a2a] hover:text-[#c8bfb0]"
+            className="zyvn-btn group relative inline-flex h-10 items-center gap-2 border border-transparent px-2.5 text-white hover:border-[#2E2E2E] hover:text-[#C5C5C5]"
           >
             <ShoppingBag className="h-5 w-5 stroke-[1.4]" />
             <span className="hidden text-xs tracking-[0.18em] uppercase sm:inline">
               Bag
             </span>
             <span
-              className={`inline-flex h-5 min-w-5 items-center justify-center px-1 text-[10px] font-medium transition-colors ${
+              className={`inline-flex h-5 min-w-5 items-center justify-center px-1 text-[10px] font-medium transition-colors duration-200 ${
                 totalQuantity > 0
-                  ? "bg-[#c8bfb0] text-[#080808]"
-                  : "border border-[#2e2e2e] bg-[#141414] text-[#a1a1a1]"
+                  ? "bg-white text-[#080808]"
+                  : "border border-[#2e2e2e] bg-[#141414] text-[#A1A1A1]"
               }`}
             >
               {totalQuantity}
@@ -105,7 +105,7 @@ export function Navbar() {
 
       {/* Mobile Navigation Drawer */}
       {mobileOpen && (
-        <div className="fixed inset-x-0 top-16 bottom-0 z-50 border-t border-[#1f1f1f] bg-[#080808] sm:top-20 lg:hidden">
+        <div className="animate-zyvn-drawer fixed inset-x-0 top-16 bottom-0 z-50 border-t border-[#1f1f1f] bg-[#080808] sm:top-20 lg:hidden">
           <nav
             aria-label="Mobile Navigation"
             className="flex h-full flex-col justify-between overflow-y-auto px-6 py-8"
@@ -117,8 +117,8 @@ export function Navbar() {
                   to={item.to}
                   end={item.to === "/"}
                   className={({ isActive }) =>
-                    `py-4 text-sm tracking-[0.24em] uppercase transition-colors ${
-                      isActive ? "text-[#c8bfb0]" : "text-white hover:text-[#c8bfb0]"
+                    `py-4 text-sm tracking-[0.24em] uppercase transition-colors duration-200 ${
+                      isActive ? "text-white font-medium" : "text-[#A1A1A1] hover:text-white"
                     }`
                   }
                 >
@@ -127,10 +127,10 @@ export function Navbar() {
               ))}
               <Link
                 to="/cart"
-                className="flex items-center justify-between py-4 text-sm tracking-[0.24em] text-white uppercase hover:text-[#c8bfb0]"
+                className="flex items-center justify-between py-4 text-sm tracking-[0.24em] text-white uppercase transition-colors hover:text-[#C5C5C5]"
               >
                 <span>Shopping Bag</span>
-                <span className="text-xs text-[#a1a1a1]">{totalQuantity} items</span>
+                <span className="text-xs text-[#A1A1A1]">{totalQuantity} items</span>
               </Link>
             </div>
 

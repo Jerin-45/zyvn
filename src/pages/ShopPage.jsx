@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import { PRODUCT_CATEGORIES, products } from "../data/products";
 import { ProductCard } from "../components/ProductCard";
+import { RevealOnScroll } from "../components/RevealOnScroll";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 
 export function ShopPage() {
@@ -79,123 +80,129 @@ export function ShopPage() {
   }, [selectedCategory, searchQuery, sortBy]);
 
   return (
-    <div className="bg-[#080808] py-12 sm:py-16">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
-        {/* Page Header */}
-        <header className="border-b border-[#1e1e1e] pb-8">
-          <p className="text-[11px] tracking-[0.28em] text-[#c8bfb0] uppercase">
-            Footwear Catalogue
-          </p>
-          <div className="mt-2 flex flex-col justify-between gap-4 md:flex-row md:items-end">
-            <h1 className="font-serif text-4xl font-normal text-white sm:text-5xl">
-              Shop Collection
-            </h1>
-            <p className="max-w-md text-sm leading-relaxed text-[#a1a1a1]">
-              Prices shown as placeholders until finalized. Select any silhouette to inspect sizing and enquire via WhatsApp.
+    <div>
+      {/* Dark Header & Controls Band */}
+      <section className="border-b border-[#1e1e1e] bg-[#080808] py-12 text-white sm:py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+          <header className="animate-zyvn-fade-up border-b border-[#1e1e1e] pb-8">
+            <p className="text-[11px] tracking-[0.28em] text-[#C5C5C5] uppercase">
+              Footwear Catalogue
             </p>
-          </div>
-        </header>
+            <div className="mt-2 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+              <h1 className="font-serif text-4xl font-normal text-white sm:text-5xl">
+                Shop Collection
+              </h1>
+              <p className="max-w-md text-sm leading-relaxed text-[#A1A1A1]">
+                Prices shown as placeholders until finalized. Select any silhouette to inspect sizing and enquire via WhatsApp.
+              </p>
+            </div>
+          </header>
 
-        {/* Controls: Category Filters, Search & Sort */}
-        <div className="mt-8 space-y-6">
-          {/* Categories */}
-          <div className="flex flex-wrap gap-2.5" role="tablist" aria-label="Product Categories">
-            {PRODUCT_CATEGORIES.map((category) => {
-              const count = categoryCounts[category] ?? 0;
-              const isActive = selectedCategory === category;
-              const isEmpty = count === 0;
+          {/* Controls: Category Filters, Search & Sort */}
+          <div className="mt-8 space-y-6">
+            {/* Categories */}
+            <div className="flex flex-wrap gap-2.5" role="tablist" aria-label="Product Categories">
+              {PRODUCT_CATEGORIES.map((category) => {
+                const count = categoryCounts[category] ?? 0;
+                const isActive = selectedCategory === category;
+                const isEmpty = count === 0;
 
-              return (
-                <button
-                  key={category}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => handleCategoryChange(category)}
-                  className={`inline-flex items-center gap-2 border px-4 py-2.5 text-xs tracking-[0.16em] uppercase transition-all duration-200 ${
-                    isActive
-                      ? "border-[#c8bfb0] bg-[#c8bfb0] text-[#080808] font-medium"
-                      : isEmpty
-                      ? "border-[#1f1f1f] bg-[#101010] text-[#707070] hover:border-[#2e2e2e] hover:text-[#a1a1a1]"
-                      : "border-[#262626] bg-[#141414] text-white hover:border-[#c8bfb0]"
-                  }`}
-                >
-                  <span>{category}</span>
-                  <span
-                    className={`text-[10px] ${
-                      isActive ? "text-[#080808]/80" : "text-[#a1a1a1]"
+                return (
+                  <button
+                    key={category}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => handleCategoryChange(category)}
+                    className={`zyvn-btn inline-flex items-center gap-2 border px-4 py-2.5 text-xs tracking-[0.16em] uppercase ${
+                      isActive
+                        ? "border-white bg-white font-medium text-[#080808]"
+                        : isEmpty
+                        ? "border-[#1f1f1f] bg-[#101010] text-[#707070] hover:border-[#2e2e2e] hover:text-[#A1A1A1]"
+                        : "border-[#262626] bg-[#141414] text-white hover:border-[#C5C5C5]"
                     }`}
                   >
-                    {isEmpty ? "(Coming Soon)" : `(${count})`}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Search & Sort Bar */}
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="relative flex-1 sm:max-w-sm">
-              <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#a1a1a1]" />
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search footwear..."
-                aria-label="Search products"
-                className="w-full border border-[#262626] bg-[#141414] py-2.5 pr-9 pl-10 text-sm text-white placeholder-[#737373] transition-colors focus:border-[#c8bfb0] focus:outline-none"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery("")}
-                  aria-label="Clear search"
-                  className="absolute top-1/2 right-3 -translate-y-1/2 text-[#a1a1a1] hover:text-white"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              )}
+                    <span>{category}</span>
+                    <span
+                      className={`text-[10px] ${
+                        isActive ? "text-[#080808]/75" : "text-[#A1A1A1]"
+                      }`}
+                    >
+                      {isEmpty ? "(Coming Soon)" : `(${count})`}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
 
-            <div className="flex items-center gap-3">
-              <div className="flex items-center gap-2 text-xs tracking-[0.16em] text-[#a1a1a1] uppercase">
-                <SlidersHorizontal className="h-3.5 w-3.5" />
-                <label htmlFor="shop-sort">Sort:</label>
+            {/* Search & Sort Bar */}
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="relative flex-1 sm:max-w-sm">
+                <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#A1A1A1]" />
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search footwear..."
+                  aria-label="Search products"
+                  className="w-full border border-[#262626] bg-[#141414] py-2.5 pr-9 pl-10 text-sm text-white placeholder-[#737373] transition-colors duration-200 focus:border-[#C5C5C5] focus:outline-none"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery("")}
+                    aria-label="Clear search"
+                    className="absolute top-1/2 right-3 -translate-y-1/2 text-[#A1A1A1] hover:text-white"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                )}
               </div>
-              <select
-                id="shop-sort"
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-                className="border border-[#262626] bg-[#141414] px-3.5 py-2.5 text-xs tracking-wide text-white focus:border-[#c8bfb0] focus:outline-none"
-              >
-                <option value="featured">Featured</option>
-                <option value="price-asc">Price: Low to High</option>
-                <option value="price-desc">Price: High to Low</option>
-                <option value="name-asc">Name: A to Z</option>
-              </select>
+
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2 text-xs tracking-[0.16em] text-[#A1A1A1] uppercase">
+                  <SlidersHorizontal className="h-3.5 w-3.5" />
+                  <label htmlFor="shop-sort">Sort:</label>
+                </div>
+                <select
+                  id="shop-sort"
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value)}
+                  className="border border-[#262626] bg-[#141414] px-3.5 py-2.5 text-xs tracking-wide text-white transition-colors duration-200 focus:border-[#C5C5C5] focus:outline-none"
+                >
+                  <option value="featured">Featured</option>
+                  <option value="price-asc">Price: Low to High</option>
+                  <option value="price-desc">Price: High to Low</option>
+                  <option value="name-asc">Name: A to Z</option>
+                </select>
+              </div>
             </div>
           </div>
         </div>
+      </section>
 
-        {/* Product Grid or Empty Category State */}
-        <div className="mt-10">
+      {/* Light-Grey Product Catalogue Grid Section (#F5F5F5) */}
+      <section className="bg-[#F5F5F5] py-12 text-[#111111] sm:py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
           {filteredProducts.length > 0 ? (
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
-              {filteredProducts.map((product) => (
-                <ProductCard key={product.id} product={product} />
+              {filteredProducts.map((product, index) => (
+                <RevealOnScroll key={product.id} delay={(index % 3) * 90}>
+                  <ProductCard product={product} variant="light" />
+                </RevealOnScroll>
               ))}
             </div>
           ) : (
-            <div className="border border-[#222222] bg-[#141414] px-6 py-16 text-center">
-              <p className="text-[11px] tracking-[0.24em] text-[#c8bfb0] uppercase">
+            <div className="border border-[#E0E0E0] bg-white px-6 py-16 text-center shadow-[0_6px_24px_-12px_rgba(0,0,0,0.08)]">
+              <p className="text-[11px] tracking-[0.24em] text-[#555555] uppercase">
                 {selectedCategory}
               </p>
-              <h2 className="mt-2 font-serif text-2xl text-white">
+              <h2 className="mt-2 font-serif text-2xl text-[#111111]">
                 {categoryCounts[selectedCategory] === 0
                   ? "No products published in this category yet"
                   : "No matching footwear found"}
               </h2>
-              <p className="mx-auto mt-2 max-w-md text-sm text-[#a1a1a1]">
+              <p className="mx-auto mt-2 max-w-md text-sm text-[#555555]">
                 {categoryCounts[selectedCategory] === 0
                   ? `${selectedCategory} is marked for upcoming ZYVN releases. View All Products to browse currently available footwear.`
                   : "Try clearing your search filter or switching back to All Products."}
@@ -206,14 +213,14 @@ export function ShopPage() {
                   setSearchQuery("");
                   handleCategoryChange("All Products");
                 }}
-                className="mt-6 inline-flex items-center border border-[#c8bfb0] px-6 py-2.5 text-xs tracking-[0.2em] text-white uppercase transition-colors hover:bg-[#c8bfb0] hover:text-[#080808]"
+                className="zyvn-btn mt-6 inline-flex items-center border border-[#111111] bg-[#111111] px-6 py-2.5 text-xs tracking-[0.2em] text-white uppercase hover:bg-[#2A2A2A]"
               >
                 View All Products
               </button>
             </div>
           )}
         </div>
-      </div>
+      </section>
     </div>
   );
 }
