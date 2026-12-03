@@ -90,7 +90,7 @@ export function ShopPage() {
   return (
     <div>
       {/* Dark Header & Controls Band */}
-      <section className="border-b border-[#1e1e1e] bg-[#080808] py-10 text-white sm:py-14 lg:py-16">
+      <section className="overflow-x-clip border-b border-[#1e1e1e] bg-[#080808] py-10 text-white sm:py-14 lg:py-16">
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
           <header className="animate-zyvn-fade-up border-b border-[#1e1e1e] pb-6 sm:pb-8">
             <p className="text-[11px] tracking-[0.28em] text-[#C5C5C5] uppercase">
@@ -109,7 +109,7 @@ export function ShopPage() {
           {/* Controls: Category Filters, Search & Sort */}
           <div className="mt-6 space-y-5 sm:mt-8 sm:space-y-6">
             <div
-              className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:gap-2.5 sm:overflow-visible sm:px-0 sm:pb-0"
+              className="no-scrollbar flex w-full max-w-full gap-2 overflow-x-auto overscroll-x-contain pb-1 sm:flex-wrap sm:gap-2.5 sm:overflow-visible sm:pb-0"
               role="tablist"
               aria-label="Product Categories"
             >
