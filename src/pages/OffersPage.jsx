@@ -16,14 +16,14 @@ export function OffersPage() {
   const { offersBanner } = siteConfig.homepage;
 
   return (
-    <div className="bg-[#080808] py-12 sm:py-16">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+    <div className="bg-[#080808] py-10 sm:py-16">
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
         {/* Offer Banner */}
-        <section className="animate-zyvn-fade-up border border-[#242424] bg-[#141414] px-6 py-12 text-center sm:px-12 sm:py-16">
+        <section className="animate-zyvn-fade-up border border-[#242424] bg-[#141414] px-5 py-10 text-center sm:px-12 sm:py-16">
           <p className="text-[11px] tracking-[0.28em] text-[#C5C5C5] uppercase">
             {offersBanner.eyebrow}
           </p>
-          <h1 className="mt-3 font-serif text-4xl font-normal text-white sm:text-5xl">
+          <h1 className="mt-3 font-serif text-3xl font-normal text-white sm:text-4xl md:text-5xl">
             {offersBanner.heading}
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-[#A1A1A1] sm:text-base">

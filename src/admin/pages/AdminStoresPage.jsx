@@ -204,7 +204,7 @@ export function AdminStoresPage() {
         <button
           type="submit"
           disabled={Boolean(savingId) || uploadingStoreId === store.id}
-          className="zyvn-btn inline-flex w-full items-center justify-center gap-2 border border-[#111111] bg-[#111111] px-6 py-3 text-xs font-medium tracking-[0.2em] text-white uppercase hover:bg-[#2A2A2A] disabled:opacity-50"
+          className="zyvn-btn inline-flex min-h-[44px] w-full items-center justify-center gap-2 border border-[#111111] bg-[#111111] px-6 py-3 text-xs font-medium tracking-[0.2em] text-white uppercase hover:bg-[#2A2A2A] disabled:opacity-50"
         >
           {isSaving || uploadingStoreId === store.id ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -238,7 +238,7 @@ export function AdminStoresPage() {
           type="button"
           onClick={handleSeedBoth}
           disabled={Boolean(savingId)}
-          className="border border-[#D4D4D4] bg-white px-4 py-2.5 text-xs tracking-[0.16em] text-[#111111] uppercase hover:border-[#111111]"
+          className="min-h-[44px] border border-[#D4D4D4] bg-white px-4 py-2.5 text-xs tracking-[0.16em] text-[#111111] uppercase hover:border-[#111111]"
         >
           Sync Store Documents
         </button>

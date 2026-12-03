@@ -166,7 +166,7 @@ export function AdminWhatsAppPage() {
             </pre>
           </div>
 
-          <div className="flex items-center justify-between border-t border-[#ECECEC] pt-4">
+          <div className="flex flex-col-reverse gap-3 border-t border-[#ECECEC] pt-4 sm:flex-row sm:items-center sm:justify-between">
             {saved ? (
               <span className="inline-flex items-center gap-1.5 text-xs text-[#111111]">
                 <CheckCircle2 className="h-4 w-4" />
@@ -179,7 +179,7 @@ export function AdminWhatsAppPage() {
             <button
               type="submit"
               disabled={saving}
-              className="zyvn-btn inline-flex items-center gap-2 border border-[#111111] bg-[#111111] px-6 py-3 text-xs font-medium tracking-[0.18em] text-white uppercase hover:bg-[#2A2A2A] disabled:opacity-50"
+              className="zyvn-btn inline-flex min-h-[44px] w-full items-center justify-center gap-2 border border-[#111111] bg-[#111111] px-6 py-3 text-xs font-medium tracking-[0.18em] text-white uppercase hover:bg-[#2A2A2A] disabled:opacity-50 sm:w-auto"
             >
               {saving ? (
                 <Loader2 className="h-4 w-4 animate-spin" />

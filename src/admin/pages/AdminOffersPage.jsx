@@ -224,7 +224,7 @@ export function AdminOffersPage() {
         <button
           type="button"
           onClick={openCreateForm}
-          className="zyvn-btn inline-flex items-center gap-2 border border-[#111111] bg-[#111111] px-5 py-3 text-xs font-medium tracking-[0.18em] text-white uppercase hover:bg-[#2A2A2A]"
+          className="zyvn-btn inline-flex min-h-[44px] items-center justify-center gap-2 border border-[#111111] bg-[#111111] px-5 py-3 text-xs font-medium tracking-[0.18em] text-white uppercase hover:bg-[#2A2A2A]"
         >
           <Plus className="h-4 w-4" />
           <span>Create Offer</span>
@@ -441,19 +441,19 @@ export function AdminOffersPage() {
             />
           </div>
 
-          <div className="flex flex-wrap justify-end gap-3 border-t border-[#ECECEC] pt-4">
+          <div className="flex flex-col-reverse gap-3 border-t border-[#ECECEC] pt-4 sm:flex-row sm:flex-wrap sm:justify-end">
             <button
               type="button"
               disabled={saving || uploadingBanner}
               onClick={(e) => handleSaveOffer(e, "draft")}
-              className="zyvn-btn border border-[#D4D4D4] bg-white px-5 py-2.5 text-xs tracking-[0.16em] text-[#111111] uppercase hover:border-[#111111] disabled:opacity-50"
+              className="zyvn-btn min-h-[44px] w-full border border-[#D4D4D4] bg-white px-5 py-2.5 text-xs tracking-[0.16em] text-[#111111] uppercase hover:border-[#111111] disabled:opacity-50 sm:w-auto"
             >
               Save Draft
             </button>
             <button
               type="submit"
               disabled={saving || uploadingBanner}
-              className="zyvn-btn inline-flex items-center gap-2 border border-[#111111] bg-[#111111] px-6 py-2.5 text-xs font-medium tracking-[0.18em] text-white uppercase hover:bg-[#2A2A2A] disabled:opacity-50"
+              className="zyvn-btn inline-flex min-h-[44px] w-full items-center justify-center gap-2 border border-[#111111] bg-[#111111] px-6 py-2.5 text-xs font-medium tracking-[0.18em] text-white uppercase hover:bg-[#2A2A2A] disabled:opacity-50 sm:w-auto"
             >
               {saving || uploadingBanner ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -529,7 +529,7 @@ export function AdminOffersPage() {
                       )}
                     </div>
 
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => handleQuickToggleStatus(offer)}
@@ -538,25 +538,32 @@ export function AdminOffersPage() {
                             ? "Deactivate offer"
                             : "Activate offer"
                         }
-                        className="border border-[#D4D4D4] p-2 text-[#111111] hover:border-[#111111]"
+                        aria-label={
+                          offer.status === "active"
+                            ? `Deactivate ${offer.title}`
+                            : `Activate ${offer.title}`
+                        }
+                        className="inline-flex h-10 w-10 items-center justify-center border border-[#D4D4D4] text-[#111111] hover:border-[#111111]"
                       >
-                        <Power className="h-3.5 w-3.5" />
+                        <Power className="h-4 w-4" />
                       </button>
                       <button
                         type="button"
                         onClick={() => openEditForm(offer)}
                         title="Edit offer"
-                        className="border border-[#D4D4D4] p-2 text-[#111111] hover:border-[#111111]"
+                        aria-label={`Edit ${offer.title}`}
+                        className="inline-flex h-10 w-10 items-center justify-center border border-[#D4D4D4] text-[#111111] hover:border-[#111111]"
                       >
-                        <Edit2 className="h-3.5 w-3.5" />
+                        <Edit2 className="h-4 w-4" />
                       </button>
                       <button
                         type="button"
                         onClick={() => setDeleteTarget(offer)}
                         title="Delete offer"
-                        className="border border-[#D4D4D4] p-2 text-[#111111] hover:bg-[#111111] hover:text-white"
+                        aria-label={`Delete ${offer.title}`}
+                        className="inline-flex h-10 w-10 items-center justify-center border border-[#D4D4D4] text-[#111111] hover:bg-[#111111] hover:text-white"
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
                   </div>

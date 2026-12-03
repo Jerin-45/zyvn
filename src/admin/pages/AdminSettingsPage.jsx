@@ -81,13 +81,13 @@ export function AdminSettingsPage() {
       <div className="border border-[#111111] bg-[#080808] p-5 text-white">
         <div className="flex items-start gap-3">
           <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#C5C5C5]" />
-          <div className="text-xs leading-relaxed">
+          <div className="min-w-0 text-xs leading-relaxed">
             <p className="font-medium tracking-[0.14em] uppercase">
               Verified Administrator Session
             </p>
-            <p className="mt-1 text-[#A1A1A1]">
+            <p className="mt-1 break-words text-[#A1A1A1]">
               Email: <span className="text-white">{user?.email}</span> · UID:{" "}
-              <code className="text-[#C5C5C5]">{user?.uid}</code> · Method:{" "}
+              <code className="break-all text-[#C5C5C5]">{user?.uid}</code> · Method:{" "}
               <span className="text-white">{adminMethod}</span>
             </p>
           </div>
@@ -285,7 +285,7 @@ export function AdminSettingsPage() {
             </div>
           </section>
 
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
             {saved ? (
               <span className="inline-flex items-center gap-1.5 text-xs text-[#111111]">
                 <CheckCircle2 className="h-4 w-4" />
@@ -297,7 +297,7 @@ export function AdminSettingsPage() {
             <button
               type="submit"
               disabled={saving}
-              className="zyvn-btn inline-flex items-center gap-2 border border-[#111111] bg-[#111111] px-6 py-3 text-xs font-medium tracking-[0.18em] text-white uppercase hover:bg-[#2A2A2A] disabled:opacity-50"
+              className="zyvn-btn inline-flex min-h-[44px] w-full items-center justify-center gap-2 border border-[#111111] bg-[#111111] px-6 py-3 text-xs font-medium tracking-[0.18em] text-white uppercase hover:bg-[#2A2A2A] disabled:opacity-50 sm:w-auto"
             >
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
               <span>{saving ? "Saving..." : "Save Settings"}</span>

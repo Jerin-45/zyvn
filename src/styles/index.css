@@ -23,12 +23,24 @@
     background-color: #080808;
     color: #ffffff;
     font-family: var(--font-sans);
+    overflow-x: clip;
   }
 
   body {
     background-color: #080808;
     color: #ffffff;
-    overflow-x: hidden;
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
   }
 
   /* Subtle dark scrollbar */
@@ -135,6 +147,16 @@
   .zyvn-btn:hover:not(:disabled) {
     transform: translate3d(0, -1px, 0);
   }
+}
+
+/* Hide scrollbars cleanly for horizontal pill & thumbnail scrollers */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 /* Respect reduced motion accessibility preferences */

@@ -23,19 +23,24 @@ export function Navbar() {
     setMobileOpen(false);
   }, [location.pathname]);
 
-  // Prevent background scrolling when mobile menu is open
+  // Prevent background scrolling and support Escape key for mobile drawer
   useEffect(() => {
     if (!mobileOpen) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    const handleKey = (e) => {
+      if (e.key === "Escape") setMobileOpen(false);
+    };
+    window.addEventListener("keydown", handleKey);
     return () => {
       document.body.style.overflow = prev;
+      window.removeEventListener("keydown", handleKey);
     };
   }, [mobileOpen]);
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#1d1d1d] bg-[#080808]/92 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:h-20 sm:px-6 lg:px-10">
+      <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-4 sm:h-20 sm:px-6 lg:px-10">
         {/* Mobile menu trigger */}
         <div className="flex items-center lg:hidden">
           <button
@@ -43,7 +48,7 @@ export function Navbar() {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={mobileOpen}
-            className="inline-flex h-10 w-10 items-center justify-center text-white transition-colors duration-200 hover:text-[#C5C5C5]"
+            className="inline-flex h-11 w-11 items-center justify-center text-white transition-colors duration-200 hover:text-[#C5C5C5]"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -84,7 +89,7 @@ export function Navbar() {
             type="button"
             onClick={openDrawer}
             aria-label={`Open shopping bag (${totalQuantity} items)`}
-            className="zyvn-btn group relative inline-flex h-10 items-center gap-2 border border-transparent px-2.5 text-white hover:border-[#2E2E2E] hover:text-[#C5C5C5]"
+            className="zyvn-btn group relative inline-flex h-11 min-w-11 items-center justify-center gap-2 border border-transparent px-2.5 text-white hover:border-[#2E2E2E] hover:text-[#C5C5C5]"
           >
             <ShoppingBag className="h-5 w-5 stroke-[1.4]" />
             <span className="hidden text-xs tracking-[0.18em] uppercase sm:inline">

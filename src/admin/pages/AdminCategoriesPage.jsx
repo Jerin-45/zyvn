@@ -122,7 +122,7 @@ export function AdminCategoriesPage() {
           type="button"
           disabled={seeding}
           onClick={handleSeedDefaults}
-          className="zyvn-btn inline-flex items-center gap-2 border border-[#D4D4D4] bg-white px-4 py-2.5 text-xs tracking-[0.16em] text-[#111111] uppercase hover:border-[#111111] disabled:opacity-50"
+          className="zyvn-btn inline-flex min-h-[44px] items-center justify-center gap-2 border border-[#D4D4D4] bg-white px-4 py-2.5 text-xs tracking-[0.16em] text-[#111111] uppercase hover:border-[#111111] disabled:opacity-50"
         >
           <Sparkles className="h-3.5 w-3.5" />
           <span>{seeding ? "Adding..." : "Initialize Default Categories"}</span>
@@ -149,7 +149,7 @@ export function AdminCategoriesPage() {
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
             placeholder="e.g., Chelsea Boots"
-            className="mt-1.5 w-full border border-[#D4D4D4] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#111111] focus:border-[#111111] focus:outline-none"
+            className="mt-1.5 min-h-[44px] w-full border border-[#D4D4D4] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#111111] focus:border-[#111111] focus:outline-none"
           />
         </div>
         <div className="sm:w-28">
@@ -160,13 +160,13 @@ export function AdminCategoriesPage() {
             type="number"
             value={newOrder}
             onChange={(e) => setNewOrder(e.target.value)}
-            className="mt-1.5 w-full border border-[#D4D4D4] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#111111] focus:border-[#111111] focus:outline-none"
+            className="mt-1.5 min-h-[44px] w-full border border-[#D4D4D4] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#111111] focus:border-[#111111] focus:outline-none"
           />
         </div>
         <button
           type="submit"
           disabled={adding || !newName.trim()}
-          className="zyvn-btn inline-flex items-center justify-center gap-2 border border-[#111111] bg-[#111111] px-5 py-2.5 text-xs font-medium tracking-[0.18em] text-white uppercase hover:bg-[#2A2A2A] disabled:opacity-50"
+          className="zyvn-btn inline-flex min-h-[44px] items-center justify-center gap-2 border border-[#111111] bg-[#111111] px-5 py-2.5 text-xs font-medium tracking-[0.18em] text-white uppercase hover:bg-[#2A2A2A] disabled:opacity-50"
         >
           <Plus className="h-4 w-4" />
           <span>{adding ? "Adding..." : "Add Category"}</span>
@@ -191,69 +191,71 @@ export function AdminCategoriesPage() {
                 className="flex flex-wrap items-center justify-between gap-4 px-5 py-4"
               >
                 {editingId === cat.id ? (
-                  <div className="flex flex-1 flex-wrap items-center gap-3">
+                  <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                     <input
                       type="text"
                       value={editName}
                       onChange={(e) => setEditName(e.target.value)}
-                      className="flex-1 border border-[#111111] bg-[#FAFAFA] px-3 py-1.5 text-sm text-[#111111]"
+                      className="min-h-[44px] w-full flex-1 border border-[#111111] bg-[#FAFAFA] px-3 py-1.5 text-sm text-[#111111]"
                     />
-                    <input
-                      type="number"
-                      value={editOrder}
-                      onChange={(e) => setEditOrder(e.target.value)}
-                      className="w-20 border border-[#D4D4D4] bg-[#FAFAFA] px-3 py-1.5 text-sm text-[#111111]"
-                    />
-                    <label className="flex items-center gap-2 text-xs text-[#111111]">
+                    <div className="flex flex-wrap items-center gap-3">
                       <input
-                        type="checkbox"
-                        checked={editActive}
-                        onChange={(e) => setEditActive(e.target.checked)}
-                        className="accent-[#111111]"
+                        type="number"
+                        value={editOrder}
+                        onChange={(e) => setEditOrder(e.target.value)}
+                        className="min-h-[44px] w-20 border border-[#D4D4D4] bg-[#FAFAFA] px-3 py-1.5 text-sm text-[#111111]"
                       />
-                      Active
-                    </label>
-                    <button
-                      type="button"
-                      onClick={() => saveEdit(cat.id)}
-                      className="border border-[#111111] bg-[#111111] p-2 text-white"
-                      aria-label="Save category"
-                    >
-                      <Check className="h-3.5 w-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setEditingId("")}
-                      className="border border-[#D4D4D4] p-2 text-[#111111]"
-                      aria-label="Cancel edit"
-                    >
-                      <X className="h-3.5 w-3.5" />
-                    </button>
+                      <label className="flex min-h-[44px] items-center gap-2 text-xs text-[#111111]">
+                        <input
+                          type="checkbox"
+                          checked={editActive}
+                          onChange={(e) => setEditActive(e.target.checked)}
+                          className="h-4 w-4 accent-[#111111]"
+                        />
+                        Active
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => saveEdit(cat.id)}
+                        className="inline-flex h-11 w-11 items-center justify-center border border-[#111111] bg-[#111111] text-white"
+                        aria-label="Save category"
+                      >
+                        <Check className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditingId("")}
+                        className="inline-flex h-11 w-11 items-center justify-center border border-[#D4D4D4] text-[#111111]"
+                        aria-label="Cancel edit"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    </div>
                   </div>
                 ) : (
                   <>
-                    <div>
-                      <p className="font-medium text-[#111111]">{cat.name}</p>
+                    <div className="min-w-0">
+                      <p className="font-medium text-[#111111] break-words">{cat.name}</p>
                       <p className="text-xs text-[#666666]">
                         Order: {cat.order} · {cat.active ? "Active" : "Hidden"}
                       </p>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex shrink-0 items-center gap-2">
                       <button
                         type="button"
                         onClick={() => startEdit(cat)}
-                        className="border border-[#D4D4D4] p-2 text-[#111111] hover:border-[#111111]"
+                        className="inline-flex h-11 w-11 items-center justify-center border border-[#D4D4D4] text-[#111111] hover:border-[#111111]"
                         aria-label={`Edit ${cat.name}`}
                       >
-                        <Edit2 className="h-3.5 w-3.5" />
+                        <Edit2 className="h-4 w-4" />
                       </button>
                       <button
                         type="button"
                         onClick={() => setDeleteTarget(cat)}
-                        className="border border-[#D4D4D4] p-2 text-[#111111] hover:bg-[#111111] hover:text-white"
+                        className="inline-flex h-11 w-11 items-center justify-center border border-[#D4D4D4] text-[#111111] hover:bg-[#111111] hover:text-white"
                         aria-label={`Delete ${cat.name}`}
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
                   </>

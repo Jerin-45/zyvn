@@ -168,30 +168,60 @@ export function ImageUploader({
         </div>
       )}
 
-      {/* Dropzone / Picker */}
-      <label
-        className={`flex flex-col items-center justify-center border border-dashed px-6 py-8 text-center transition-colors ${
+      {/* Dropzone / Gallery & Mobile Camera Pickers */}
+      <div
+        className={`flex flex-col items-center justify-center border border-dashed px-4 py-6 text-center transition-colors sm:px-6 sm:py-8 ${
           isCloudinaryConfigured
-            ? "cursor-pointer border-[#C5C5C5] bg-[#FAFAFA] hover:border-[#111111] hover:bg-[#F5F5F5]"
-            : "cursor-not-allowed border-[#DEDEDE] bg-[#F8F8F8] opacity-65"
+            ? "border-[#C5C5C5] bg-[#FAFAFA]"
+            : "border-[#DEDEDE] bg-[#F8F8F8] opacity-65"
         }`}
       >
         <UploadCloud className="h-7 w-7 stroke-[1.4] text-[#111111]" />
-        <span className="mt-2.5 text-xs font-medium tracking-[0.16em] text-[#111111] uppercase">
-          {multiple ? "Click to Upload Images" : "Click to Upload Image"}
-        </span>
-        <span className="mt-1 text-xs text-[#666666]">
+        <p className="mt-2.5 text-xs font-medium tracking-[0.16em] text-[#111111] uppercase">
+          {multiple ? "Upload Footwear Images" : "Upload Image"}
+        </p>
+        <p className="mt-1 text-xs text-[#666666]">
           JPG, PNG, WebP, or AVIF — up to 5 MB per file (auto-optimized)
-        </span>
-        <input
-          type="file"
-          accept="image/jpeg,image/png,image/webp,image/avif"
-          multiple={multiple}
-          disabled={!isCloudinaryConfigured}
-          onChange={handleFileSelect}
-          className="sr-only"
-        />
-      </label>
+        </p>
+
+        <div className="mt-4 flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row">
+          <label
+            className={`zyvn-btn inline-flex min-h-[44px] items-center justify-center border px-5 py-2.5 text-xs font-medium tracking-[0.16em] uppercase ${
+              isCloudinaryConfigured
+                ? "cursor-pointer border-[#111111] bg-[#111111] text-white hover:bg-[#2A2A2A]"
+                : "cursor-not-allowed border-[#CCCCCC] bg-[#E5E5E5] text-[#666666]"
+            }`}
+          >
+            <span>{multiple ? "Choose from Gallery" : "Choose Image"}</span>
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/avif"
+              multiple={multiple}
+              disabled={!isCloudinaryConfigured}
+              onChange={handleFileSelect}
+              className="sr-only"
+            />
+          </label>
+
+          <label
+            className={`zyvn-btn inline-flex min-h-[44px] items-center justify-center border px-5 py-2.5 text-xs tracking-[0.16em] uppercase md:hidden ${
+              isCloudinaryConfigured
+                ? "cursor-pointer border-[#111111] bg-white text-[#111111] hover:bg-[#EFEFEF]"
+                : "cursor-not-allowed border-[#DEDEDE] bg-[#F5F5F5] text-[#888888]"
+            }`}
+          >
+            <span>Use Camera</span>
+            <input
+              type="file"
+              accept="image/*"
+              capture="environment"
+              disabled={!isCloudinaryConfigured}
+              onChange={handleFileSelect}
+              className="sr-only"
+            />
+          </label>
+        </div>
+      </div>
 
       {validationError && (
         <div className="flex items-start gap-2.5 border border-[#111111] bg-[#F5F5F5] p-3 text-xs text-[#111111]">
@@ -304,9 +334,9 @@ export function ImageUploader({
                   type="button"
                   onClick={() => handleRemoveImage(index)}
                   aria-label="Remove image"
-                  className="inline-flex h-6 w-6 items-center justify-center text-[#A1A1A1] transition-colors hover:text-white"
+                  className="inline-flex h-9 w-9 items-center justify-center text-[#A1A1A1] transition-colors hover:text-white"
                 >
-                  <X className="h-3.5 w-3.5" />
+                  <X className="h-4 w-4" />
                 </button>
               </div>
             </div>

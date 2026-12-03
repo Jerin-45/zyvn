@@ -23,11 +23,16 @@ export function CartDrawer() {
 
   useEffect(() => {
     if (!isDrawerOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const handleKey = (e) => {
       if (e.key === "Escape") closeDrawer();
     };
     window.addEventListener("keydown", handleKey);
-    return () => window.removeEventListener("keydown", handleKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", handleKey);
+    };
   }, [isDrawerOpen, closeDrawer]);
 
   if (!isDrawerOpen) return null;
@@ -61,7 +66,7 @@ export function CartDrawer() {
             type="button"
             onClick={closeDrawer}
             aria-label="Close shopping bag"
-            className="inline-flex h-9 w-9 items-center justify-center text-[#a1a1a1] transition-colors hover:text-white"
+            className="inline-flex h-11 w-11 items-center justify-center text-[#a1a1a1] transition-colors hover:text-white"
           >
             <X className="h-5 w-5" />
           </button>
@@ -145,7 +150,7 @@ export function CartDrawer() {
                               updateQuantity(item.productId, item.size, item.quantity - 1)
                             }
                             aria-label="Decrease quantity"
-                            className="flex h-8 w-8 items-center justify-center text-[#a1a1a1] hover:text-white"
+                            className="flex h-10 w-10 items-center justify-center text-[#a1a1a1] hover:text-white"
                           >
                             <Minus className="h-3.5 w-3.5" />
                           </button>
@@ -158,7 +163,7 @@ export function CartDrawer() {
                               updateQuantity(item.productId, item.size, item.quantity + 1)
                             }
                             aria-label="Increase quantity"
-                            className="flex h-8 w-8 items-center justify-center text-[#a1a1a1] hover:text-white"
+                            className="flex h-10 w-10 items-center justify-center text-[#a1a1a1] hover:text-white"
                           >
                             <Plus className="h-3.5 w-3.5" />
                           </button>
@@ -174,7 +179,7 @@ export function CartDrawer() {
 
         {/* Footer */}
         {items.length > 0 && (
-          <div className="border-t border-[#1f1f1f] bg-[#141414] px-6 py-5 space-y-4">
+          <div className="border-t border-[#1f1f1f] bg-[#141414] px-5 pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-4 sm:px-6">
             <div className="space-y-1.5 text-sm">
               <div className="flex items-center justify-between text-[#a1a1a1]">
                 <span>Subtotal</span>
@@ -208,14 +213,14 @@ export function CartDrawer() {
                 <Link
                   to="/cart"
                   onClick={closeDrawer}
-                  className="inline-flex items-center justify-center border border-[#2c2c2c] bg-[#080808] px-4 py-2.5 text-[11px] tracking-[0.18em] text-white uppercase transition-colors hover:border-[#c8bfb0]"
+                  className="inline-flex min-h-[44px] items-center justify-center border border-[#2c2c2c] bg-[#080808] px-3 py-2.5 text-[11px] tracking-[0.16em] text-white uppercase transition-colors hover:border-[#c8bfb0]"
                 >
                   View Full Bag
                 </Link>
                 <Link
                   to="/shop"
                   onClick={closeDrawer}
-                  className="inline-flex items-center justify-center border border-[#2c2c2c] bg-transparent px-4 py-2.5 text-[11px] tracking-[0.18em] text-[#a1a1a1] uppercase transition-colors hover:border-white hover:text-white"
+                  className="inline-flex min-h-[44px] items-center justify-center border border-[#2c2c2c] bg-transparent px-3 py-2.5 text-[11px] tracking-[0.16em] text-[#a1a1a1] uppercase transition-colors hover:border-white hover:text-white"
                 >
                   Continue
                 </Link>

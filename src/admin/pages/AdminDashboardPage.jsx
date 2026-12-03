@@ -22,7 +22,7 @@ import { useDocumentTitle } from "../../hooks/useDocumentTitle";
 export function AdminDashboardPage() {
   useDocumentTitle("Admin Dashboard", "ZYVN Footwear Management Overview.");
 
-  const { user, adminMethod } = useAuth();
+  const { user } = useAuth();
   const [products, setProducts] = useState([]);
   const [offers, setOffers] = useState([]);
   const [publicSettings, setPublicSettings] = useState(null);
@@ -182,20 +182,12 @@ export function AdminDashboardPage() {
         </div>
         <Link
           to="/admin/products/new"
-          className="zyvn-btn inline-flex items-center gap-2 border border-[#111111] bg-[#111111] px-5 py-3 text-xs font-medium tracking-[0.18em] text-white uppercase hover:bg-[#2A2A2A]"
+          className="zyvn-btn inline-flex min-h-[44px] items-center justify-center gap-2 border border-[#111111] bg-[#111111] px-5 py-3 text-xs font-medium tracking-[0.18em] text-white uppercase hover:bg-[#2A2A2A]"
         >
           <Plus className="h-4 w-4" />
           <span>Add Product</span>
         </Link>
       </div>
-
-      {adminMethod === "uid_allowlist" && !error && (
-        <div className="border border-[#D4D4D4] bg-white p-4 text-xs leading-relaxed text-[#4A4A4A]">
-          Signed in via <code>VITE_ADMIN_UIDS</code>. For Firestore & Storage write permissions, ensure{" "}
-          <code className="font-medium text-[#111111]">/admins/{user?.uid}</code> exists in Firestore with{" "}
-          <code>{"{ active: true }"}</code>.
-        </div>
-      )}
 
       {error && (
         <div className="border border-[#D4D4D4] bg-white p-4 text-xs text-[#111111]">
@@ -204,21 +196,23 @@ export function AdminDashboardPage() {
       )}
 
       {/* KPI Grid (100% live Firestore metrics) */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3.5 sm:gap-4 md:grid-cols-3 xl:grid-cols-6">
         {statCards.map((card) => {
           const Icon = card.icon;
           return (
             <div
               key={card.label}
-              className="border border-[#E2E2E2] bg-white p-6 shadow-[0_4px_20px_-12px_rgba(0,0,0,0.08)]"
+              className="border border-[#E2E2E2] bg-white p-4 shadow-[0_4px_20px_-12px_rgba(0,0,0,0.08)] sm:p-5"
             >
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] tracking-[0.18em] text-[#555555] uppercase">
+              <div className="flex items-start justify-between gap-2">
+                <span className="text-[10px] leading-snug tracking-[0.16em] text-[#555555] uppercase sm:text-[11px]">
                   {card.label}
                 </span>
-                <Icon className="h-4 w-4 text-[#111111]" />
+                <Icon className="h-4 w-4 shrink-0 text-[#111111]" />
               </div>
-              <p className="mt-4 font-serif text-4xl text-[#111111]">{card.value}</p>
+              <p className="mt-3 font-serif text-3xl text-[#111111] sm:mt-4 sm:text-4xl">
+                {card.value}
+              </p>
             </div>
           );
         })}

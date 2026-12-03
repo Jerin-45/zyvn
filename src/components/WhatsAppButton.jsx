@@ -28,7 +28,7 @@ export function WhatsAppButton({
   );
 
   const baseStyles =
-    "zyvn-btn inline-flex items-center justify-center gap-2.5 px-6 py-3.5 text-xs tracking-[0.2em] uppercase";
+    "zyvn-btn inline-flex min-h-[44px] items-center justify-center gap-2.5 px-5 py-3.5 text-xs tracking-[0.18em] uppercase sm:px-6 sm:tracking-[0.2em]";
 
   const variantStyles = {
     primary:

@@ -1,12 +1,14 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ImageOff } from "lucide-react";
 import { resolveAssetUrl } from "../utils/formatters";
+import { getCloudinarySrcSet } from "../services/storageService";
 
 /**
  * Reusable Product Image Frame
  * --------------------------------------------------------------------------
  * Uses `object-contain` on a deep-black studio ground so dark-background
- * footwear photography never distorts or clashes with the layout.
+ * footwear photography never distorts or clashes with the layout, and serves
+ * responsive Cloudinary `srcSet` widths across mobile and 2K displays.
  */
 export function ProductImage({
   src,
@@ -16,10 +18,16 @@ export function ProductImage({
   imgClassName = "",
   loading = "lazy",
   priority = false,
+  sizes = "(max-width: 639px) 92vw, (max-width: 1023px) 46vw, 30vw",
 }) {
   const [failed, setFailed] = useState(false);
 
-  const resolvedSrc = resolveAssetUrl(src);
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
+  const resolvedSrc = resolveAssetUrl(src, priority ? 1200 : 800);
+  const srcSet = getCloudinarySrcSet(src);
   const fileName = src ? src.split("/").pop() : "image";
 
   return (
@@ -35,11 +43,14 @@ export function ProductImage({
       {resolvedSrc && !failed ? (
         <img
           src={resolvedSrc}
+          srcSet={srcSet || undefined}
+          sizes={srcSet ? sizes : undefined}
           alt={alt || "ZYVN Footwear"}
           loading={priority ? "eager" : loading}
+          fetchPriority={priority ? "high" : undefined}
           decoding="async"
           onError={() => setFailed(true)}
-          className={`relative z-10 h-full w-full object-contain p-3 sm:p-5 transition-transform duration-700 ease-out ${imgClassName}`}
+          className={`relative z-10 h-full w-full object-contain p-2.5 sm:p-4 lg:p-5 transition-transform duration-700 ease-out ${imgClassName}`}
         />
       ) : (
         <div className="relative z-10 flex flex-col items-center justify-center px-6 text-center">

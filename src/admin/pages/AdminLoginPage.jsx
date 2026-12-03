@@ -47,11 +47,11 @@ export function AdminLoginPage() {
   const displayError = error || authError;
 
   return (
-    <div className="flex min-h-screen flex-col justify-between bg-[#080808] px-4 py-10 text-white sm:px-6">
+    <div className="flex min-h-screen flex-col justify-between bg-[#080808] px-4 py-6 text-white sm:px-6 sm:py-10">
       <div className="mx-auto w-full max-w-md">
         <Link
           to="/"
-          className="inline-flex items-center gap-2 text-xs tracking-[0.2em] text-[#A1A1A1] uppercase transition-colors hover:text-white"
+          className="inline-flex min-h-[44px] items-center gap-2 text-xs tracking-[0.2em] text-[#A1A1A1] uppercase transition-colors hover:text-white"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>Back to Storefront</span>
@@ -59,7 +59,7 @@ export function AdminLoginPage() {
       </div>
 
       {/* White Login Card on Black Background */}
-      <div className="mx-auto my-8 w-full max-w-md animate-zyvn-fade-up border border-[#E2E2E2] bg-white p-7 text-[#111111] shadow-2xl sm:p-9">
+      <div className="mx-auto my-6 w-full max-w-md animate-zyvn-fade-up border border-[#E2E2E2] bg-white p-6 text-[#111111] shadow-2xl sm:my-8 sm:p-9">
         <div className="border-b border-[#ECECEC] pb-6 text-center">
           <div className="flex justify-center">
             <BrandLogo size="md" tone="dark" />
@@ -138,7 +138,7 @@ export function AdminLoginPage() {
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute top-1/2 right-3 -translate-y-1/2 p-1 text-[#555555] hover:text-[#111111]"
+                className="absolute top-1/2 right-1.5 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center text-[#555555] hover:text-[#111111]"
               >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
@@ -148,7 +148,7 @@ export function AdminLoginPage() {
           <button
             type="submit"
             disabled={!isFirebaseConfigured || submitting || loading}
-            className="zyvn-btn flex w-full items-center justify-center gap-2 border border-[#111111] bg-[#111111] px-6 py-3.5 text-xs font-medium tracking-[0.22em] text-white uppercase hover:bg-[#2A2A2A] disabled:cursor-not-allowed disabled:opacity-50"
+            className="zyvn-btn flex min-h-[44px] w-full items-center justify-center gap-2 border border-[#111111] bg-[#111111] px-6 py-3.5 text-xs font-medium tracking-[0.22em] text-white uppercase hover:bg-[#2A2A2A] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {submitting ? (
               <>

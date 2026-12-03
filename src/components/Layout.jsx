@@ -2,6 +2,7 @@ import { Outlet, useLocation } from "react-router-dom";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
 import { CartDrawer } from "./CartDrawer";
+import { MobileBottomNav } from "./MobileBottomNav";
 
 export function Layout() {
   const location = useLocation();
@@ -15,6 +16,7 @@ export function Layout() {
         </div>
       </main>
       <Footer />
+      <MobileBottomNav />
       <CartDrawer />
     </div>
   );

@@ -29,17 +29,53 @@ export function validateImageFile(file) {
 
 /**
  * Injects Cloudinary automatic format & quality optimization (`f_auto,q_auto`)
- * into standard Cloudinary delivery URLs without altering dimensions or aspect ratio.
+ * and optional responsive width (`c_limit,w_<width>`) into standard Cloudinary
+ * delivery URLs without altering aspect ratio.
  */
-export function optimizeCloudinaryUrl(url) {
+export function optimizeCloudinaryUrl(url, width = null) {
   if (!url || typeof url !== "string") return "";
   if (!url.includes("res.cloudinary.com") || !url.includes("/image/upload/")) {
     return url;
   }
+
+  const widthTransform =
+    Number.isFinite(Number(width)) && Number(width) > 0
+      ? `,c_limit,w_${Math.round(Number(width))}`
+      : "";
+
   if (url.includes("/image/upload/f_auto") || url.includes("/image/upload/q_auto")) {
+    if (widthTransform && !url.includes(",w_") && !url.includes("/w_")) {
+      return url.replace(
+        "/image/upload/f_auto,q_auto/",
+        `/image/upload/f_auto,q_auto${widthTransform}/`
+      );
+    }
     return url;
   }
-  return url.replace("/image/upload/", "/image/upload/f_auto,q_auto/");
+
+  return url.replace(
+    "/image/upload/",
+    `/image/upload/f_auto,q_auto${widthTransform}/`
+  );
+}
+
+/**
+ * Generates a responsive `srcSet` string for Cloudinary product images across
+ * mobile, tablet, laptop, and high-DPI desktop viewports.
+ */
+export function getCloudinarySrcSet(url, widths = [400, 768, 1200]) {
+  if (
+    !url ||
+    typeof url !== "string" ||
+    !url.includes("res.cloudinary.com") ||
+    !url.includes("/image/upload/")
+  ) {
+    return "";
+  }
+
+  return widths
+    .map((w) => `${optimizeCloudinaryUrl(url, w)} ${w}w`)
+    .join(", ");
 }
 
 /**

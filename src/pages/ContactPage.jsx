@@ -92,14 +92,14 @@ export function ContactPage() {
   }
 
   return (
-    <div className="bg-[#080808] py-12 sm:py-16">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+    <div className="bg-[#080808] py-10 sm:py-16">
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
         {/* Page Header */}
-        <header className="border-b border-[#1e1e1e] pb-8">
+        <header className="border-b border-[#1e1e1e] pb-6 sm:pb-8">
           <p className="text-[11px] tracking-[0.28em] text-[#c8bfb0] uppercase">
             Concierge & Enquiries
           </p>
-          <h1 className="mt-2 font-serif text-4xl font-normal text-white sm:text-5xl">
+          <h1 className="mt-2 font-serif text-3xl font-normal text-white sm:text-4xl md:text-5xl">
             Contact Us
           </h1>
           <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#a1a1a1]">
@@ -207,7 +207,7 @@ export function ContactPage() {
               <button
                 type="submit"
                 disabled={submitState === "submitting"}
-                className="inline-flex w-full items-center justify-center border border-[#c8bfb0] bg-[#c8bfb0] px-6 py-3.5 text-xs font-medium tracking-[0.22em] text-[#080808] uppercase transition-colors hover:border-white hover:bg-white disabled:opacity-60"
+                className="inline-flex min-h-[44px] w-full items-center justify-center border border-[#c8bfb0] bg-[#c8bfb0] px-6 py-3.5 text-xs font-medium tracking-[0.22em] text-[#080808] uppercase transition-colors hover:border-white hover:bg-white disabled:opacity-60"
               >
                 {submitState === "submitting" ? "Sending..." : "Submit Enquiry"}
               </button>

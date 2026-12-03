@@ -16,14 +16,14 @@ export function StoresPage() {
   return (
     <div>
       {/* Dark Header */}
-      <section className="border-b border-[#1e1e1e] bg-[#080808] py-12 text-white sm:py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+      <section className="border-b border-[#1e1e1e] bg-[#080808] py-10 text-white sm:py-16">
+        <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
           <header className="animate-zyvn-fade-up">
             <p className="text-[11px] tracking-[0.28em] text-[#C5C5C5] uppercase">
               Store Locator
             </p>
             <div className="mt-2 flex flex-col justify-between gap-4 md:flex-row md:items-end">
-              <h1 className="font-serif text-4xl font-normal text-white sm:text-5xl">
+              <h1 className="font-serif text-3xl font-normal text-white sm:text-4xl md:text-5xl">
                 Our Physical Stores
               </h1>
               <p className="max-w-md text-sm leading-relaxed text-[#A1A1A1]">
@@ -35,8 +35,8 @@ export function StoresPage() {
       </section>
 
       {/* Light-Grey Store Cards Section (#F5F5F5) */}
-      <section className="bg-[#F5F5F5] py-12 text-[#111111] sm:py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+      <section className="bg-[#F5F5F5] py-10 text-[#111111] sm:py-16">
+        <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
           {loadingStores ? (
             <div className="flex flex-col items-center justify-center py-20 text-[#555555]">
               <Loader2 className="h-7 w-7 animate-spin text-[#111111]" />

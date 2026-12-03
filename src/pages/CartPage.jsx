@@ -39,14 +39,14 @@ export function CartPage() {
   );
 
   return (
-    <div className="bg-[#080808] py-12 sm:py-16">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
-        <header className="flex flex-col justify-between gap-4 border-b border-[#1e1e1e] pb-8 sm:flex-row sm:items-end">
+    <div className="bg-[#080808] py-10 sm:py-16">
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
+        <header className="flex flex-col justify-between gap-4 border-b border-[#1e1e1e] pb-6 sm:flex-row sm:items-end sm:pb-8">
           <div>
             <p className="text-[11px] tracking-[0.28em] text-[#c8bfb0] uppercase">
               Your Selection
             </p>
-            <h1 className="mt-2 font-serif text-4xl font-normal text-white sm:text-5xl">
+            <h1 className="mt-2 font-serif text-3xl font-normal text-white sm:text-4xl md:text-5xl">
               Shopping Bag ({totalQuantity})
             </h1>
           </div>
@@ -54,7 +54,7 @@ export function CartPage() {
             <button
               type="button"
               onClick={clearCart}
-              className="self-start text-xs tracking-[0.18em] text-[#a1a1a1] uppercase underline underline-offset-4 hover:text-white sm:self-auto"
+              className="inline-flex min-h-[44px] items-center self-start text-xs tracking-[0.18em] text-[#a1a1a1] uppercase underline underline-offset-4 hover:text-white sm:self-auto"
             >
               Clear Bag
             </button>
@@ -125,7 +125,7 @@ export function CartPage() {
                           type="button"
                           onClick={() => removeItem(item.productId, item.size)}
                           aria-label={`Remove ${item.product.name}`}
-                          className="p-1.5 text-[#a1a1a1] transition-colors hover:text-white"
+                          className="inline-flex h-11 w-11 shrink-0 items-center justify-center text-[#a1a1a1] transition-colors hover:text-white"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
@@ -144,7 +144,7 @@ export function CartPage() {
                               onChange={(e) =>
                                 updateItemSize(item.productId, item.size, e.target.value)
                               }
-                              className="border border-[#2b2b2b] bg-[#080808] px-3 py-1.5 text-xs text-white focus:border-[#c8bfb0] focus:outline-none"
+                              className="min-h-[44px] border border-[#2b2b2b] bg-[#080808] px-3 py-1.5 text-xs text-white focus:border-[#c8bfb0] focus:outline-none"
                             >
                               {availableSizes.map((s) => (
                                 <option key={s.label} value={s.label}>
@@ -161,7 +161,7 @@ export function CartPage() {
                                 updateItemSize(item.productId, item.size, e.target.value)
                               }
                               placeholder="To be confirmed"
-                              className="w-36 border border-[#2b2b2b] bg-[#080808] px-2.5 py-1.5 text-xs text-white placeholder-[#737373] focus:border-[#c8bfb0] focus:outline-none"
+                              className="min-h-[44px] w-36 border border-[#2b2b2b] bg-[#080808] px-2.5 py-1.5 text-xs text-white placeholder-[#737373] focus:border-[#c8bfb0] focus:outline-none"
                             />
                           )}
                         </div>
@@ -174,7 +174,7 @@ export function CartPage() {
                               updateQuantity(item.productId, item.size, item.quantity - 1)
                             }
                             aria-label="Decrease quantity"
-                            className="flex h-8 w-8 items-center justify-center text-[#a1a1a1] hover:text-white"
+                            className="flex h-11 w-11 items-center justify-center text-[#a1a1a1] hover:text-white"
                           >
                             <Minus className="h-3.5 w-3.5" />
                           </button>
@@ -187,7 +187,7 @@ export function CartPage() {
                               updateQuantity(item.productId, item.size, item.quantity + 1)
                             }
                             aria-label="Increase quantity"
-                            className="flex h-8 w-8 items-center justify-center text-[#a1a1a1] hover:text-white"
+                            className="flex h-11 w-11 items-center justify-center text-[#a1a1a1] hover:text-white"
                           >
                             <Plus className="h-3.5 w-3.5" />
                           </button>

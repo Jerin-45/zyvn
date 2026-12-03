@@ -34,16 +34,26 @@ export function formatProductPrice(product, currencySettings = null) {
   }
 
   const display = formatCurrencyAmount(product.price, currencySettings);
-  const originalDisplay =
+  const hasDiscount =
     typeof product.originalPrice === "number" &&
-    product.originalPrice > product.price
-      ? formatCurrencyAmount(product.originalPrice, currencySettings)
-      : null;
+    product.originalPrice > product.price;
+  const originalDisplay = hasDiscount
+    ? formatCurrencyAmount(product.originalPrice, currencySettings)
+    : null;
+  const discountPercent = hasDiscount
+    ? Math.max(
+        1,
+        Math.round(
+          ((product.originalPrice - product.price) / product.originalPrice) * 100
+        )
+      )
+    : 0;
 
   return {
     hasRealPrice: true,
     display,
     originalDisplay,
+    discountPercent,
     note: null,
   };
 }
@@ -51,12 +61,12 @@ export function formatProductPrice(product, currencySettings = null) {
 /**
  * Resolves a public asset path (e.g., "/images/zyvn-boots.jpeg") against
  * Vite's configured BASE_URL so both root ("/") and subpath ("/zyvn/")
- * deployments resolve assets accurately, while leaving Firebase Storage URLs intact.
+ * deployments resolve assets accurately, while optimizing Cloudinary URLs.
  */
-export function resolveAssetUrl(path) {
+export function resolveAssetUrl(path, width = null) {
   if (!path || typeof path !== "string") return "";
   if (/^https?:\/\//i.test(path)) {
-    return optimizeCloudinaryUrl(path);
+    return optimizeCloudinaryUrl(path, width);
   }
   if (path.startsWith("data:") || path.startsWith("blob:")) {
     return path;

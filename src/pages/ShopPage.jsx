@@ -90,14 +90,14 @@ export function ShopPage() {
   return (
     <div>
       {/* Dark Header & Controls Band */}
-      <section className="border-b border-[#1e1e1e] bg-[#080808] py-12 text-white sm:py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
-          <header className="animate-zyvn-fade-up border-b border-[#1e1e1e] pb-8">
+      <section className="border-b border-[#1e1e1e] bg-[#080808] py-10 text-white sm:py-14 lg:py-16">
+        <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
+          <header className="animate-zyvn-fade-up border-b border-[#1e1e1e] pb-6 sm:pb-8">
             <p className="text-[11px] tracking-[0.28em] text-[#C5C5C5] uppercase">
               Footwear Catalogue
             </p>
             <div className="mt-2 flex flex-col justify-between gap-4 md:flex-row md:items-end">
-              <h1 className="font-serif text-4xl font-normal text-white sm:text-5xl">
+              <h1 className="font-serif text-3xl font-normal text-white sm:text-4xl md:text-5xl">
                 Shop Collection
               </h1>
               <p className="max-w-md text-sm leading-relaxed text-[#A1A1A1]">
@@ -107,9 +107,9 @@ export function ShopPage() {
           </header>
 
           {/* Controls: Category Filters, Search & Sort */}
-          <div className="mt-8 space-y-6">
+          <div className="mt-6 space-y-5 sm:mt-8 sm:space-y-6">
             <div
-              className="flex flex-wrap gap-2.5"
+              className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:gap-2.5 sm:overflow-visible sm:px-0 sm:pb-0"
               role="tablist"
               aria-label="Product Categories"
             >
@@ -125,7 +125,7 @@ export function ShopPage() {
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => handleCategoryChange(category)}
-                    className={`zyvn-btn inline-flex items-center gap-2 border px-4 py-2.5 text-xs tracking-[0.16em] uppercase ${
+                    className={`zyvn-btn inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap border px-4 py-2.5 text-xs tracking-[0.16em] uppercase ${
                       isActive
                         ? "border-white bg-white font-medium text-[#080808]"
                         : isEmpty
@@ -155,14 +155,14 @@ export function ShopPage() {
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search footwear..."
                   aria-label="Search products"
-                  className="w-full border border-[#262626] bg-[#141414] py-2.5 pr-9 pl-10 text-sm text-white placeholder-[#737373] transition-colors duration-200 focus:border-[#C5C5C5] focus:outline-none"
+                  className="min-h-[44px] w-full border border-[#262626] bg-[#141414] py-2.5 pr-11 pl-10 text-sm text-white placeholder-[#737373] transition-colors duration-200 focus:border-[#C5C5C5] focus:outline-none"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery("")}
                     aria-label="Clear search"
-                    className="absolute top-1/2 right-3 -translate-y-1/2 text-[#A1A1A1] hover:text-white"
+                    className="absolute top-1/2 right-1 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center text-[#A1A1A1] hover:text-white"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -178,7 +178,7 @@ export function ShopPage() {
                   id="shop-sort"
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
-                  className="border border-[#262626] bg-[#141414] px-3.5 py-2.5 text-xs tracking-wide text-white transition-colors duration-200 focus:border-[#C5C5C5] focus:outline-none"
+                  className="min-h-[44px] flex-1 border border-[#262626] bg-[#141414] px-3.5 py-2.5 text-xs tracking-wide text-white transition-colors duration-200 focus:border-[#C5C5C5] focus:outline-none sm:flex-none"
                 >
                   <option value="featured">Featured</option>
                   <option value="price-asc">Price: Low to High</option>
@@ -192,8 +192,8 @@ export function ShopPage() {
       </section>
 
       {/* Light-Grey Product Catalogue Grid Section (#F5F5F5) */}
-      <section className="bg-[#F5F5F5] py-12 text-[#111111] sm:py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+      <section className="bg-[#F5F5F5] py-10 text-[#111111] sm:py-16">
+        <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
           {dataError && (
             <div
               role="alert"
@@ -211,9 +211,9 @@ export function ShopPage() {
               </p>
             </div>
           ) : filteredProducts.length > 0 ? (
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
+            <div className="grid grid-cols-1 gap-4 min-[360px]:grid-cols-2 sm:gap-6 md:grid-cols-3 xl:grid-cols-4 lg:gap-7">
               {filteredProducts.map((product, index) => (
-                <RevealOnScroll key={product.id} delay={(index % 3) * 90}>
+                <RevealOnScroll key={product.id} delay={(index % 4) * 70}>
                   <ProductCard product={product} variant="light" />
                 </RevealOnScroll>
               ))}
