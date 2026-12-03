@@ -34,6 +34,7 @@ export function StoreDataProvider({ children }) {
     const unsubProducts = subscribePublishedProducts(
       (items) => {
         setProducts(items);
+        setDataError("");
         setLoadingProducts(false);
       },
       (err) => {

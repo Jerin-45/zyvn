@@ -10,7 +10,11 @@ import {
   updateDoc,
 } from "firebase/firestore";
 import { db, isFirebaseConfigured } from "../firebase/config";
-import { sanitizeFirestoreData, withFirestoreTimeout } from "./firestoreHelpers";
+import {
+  formatFirestoreError,
+  sanitizeFirestoreData,
+  withFirestoreTimeout,
+} from "./firestoreHelpers";
 
 const CATEGORIES_COL = "categories";
 
@@ -50,7 +54,8 @@ export function subscribeCategories(onData, onError) {
       onData(items);
     },
     (err) => {
-      if (onError) onError(err);
+      console.error("[ZYVN Firestore] Categories sync error:", err?.code, err?.message, err);
+      if (onError) onError(formatFirestoreError(err, "load categories"));
     }
   );
 }

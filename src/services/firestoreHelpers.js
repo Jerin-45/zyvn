@@ -34,25 +34,39 @@ export function sanitizeFirestoreData(value) {
 
 export function formatFirestoreError(err, actionLabel = "complete Firestore operation") {
   const code = err?.code || "";
+  const rawMessage = err?.message || "";
+  const rawDetail = [code ? `[${code}]` : "", rawMessage].filter(Boolean).join(" ");
+
+  let formatted;
   if (code === "permission-denied") {
-    return new Error(
-      `Permission denied while trying to ${actionLabel}. Ensure firebase/firestore.rules is published in Firebase Console (project zyvn-86f03) and your admin UID is authorized.`
+    formatted = new Error(
+      `Firebase ${rawDetail || "[permission-denied]"} while trying to ${actionLabel}. Publish firebase/firestore.rules in Firebase Console (project zyvn-86f03) so your admin UID is authorized.`
     );
-  }
-  if (code === "unavailable" || code === "deadline-exceeded") {
-    return new Error(
-      `Cloud Firestore is currently unreachable while trying to ${actionLabel}. Verify your internet connection and that Firestore Database (default) is created in Firebase Console.`
+  } else if (code === "unavailable" || code === "deadline-exceeded") {
+    formatted = new Error(
+      `Firebase ${rawDetail || `[${code}]`} while trying to ${actionLabel}. Check your internet connection and verify Firestore Database (default) is active in Firebase Console.`
     );
-  }
-  if (code === "unauthenticated") {
-    return new Error("Your administrator session expired. Please sign in again.");
-  }
-  if (code === "invalid-argument") {
-    return new Error(
-      err?.message || `Invalid data submitted while trying to ${actionLabel}.`
+  } else if (code === "unauthenticated") {
+    formatted = new Error(
+      `Firebase ${rawDetail || "[unauthenticated]"} — Your administrator session expired. Please sign in again.`
     );
+  } else if (code === "failed-precondition") {
+    formatted = new Error(
+      `Firebase ${rawDetail || "[failed-precondition]"} while trying to ${actionLabel}. Check Firestore Database / index setup in Firebase Console.`
+    );
+  } else if (code === "invalid-argument") {
+    formatted = new Error(
+      rawDetail
+        ? `Firebase ${rawDetail} while trying to ${actionLabel}.`
+        : `Invalid data submitted while trying to ${actionLabel}.`
+    );
+  } else {
+    formatted = new Error(rawDetail || `Failed to ${actionLabel}.`);
   }
-  return new Error(err?.message || `Failed to ${actionLabel}.`);
+
+  if (code) formatted.code = code;
+  if (rawMessage) formatted.originalMessage = rawMessage;
+  return formatted;
 }
 
 export async function withFirestoreTimeout(

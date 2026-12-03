@@ -12,8 +12,13 @@ export function ShopPage() {
     "Browse the ZYVN footwear catalogue — Chelsea boots, casual sneakers, and seasonal releases."
   );
 
-  const { products, categoryNames, loadingProducts, isFirebaseConfigured } =
-    useStoreData();
+  const {
+    products,
+    categoryNames,
+    loadingProducts,
+    isFirebaseConfigured,
+    dataError,
+  } = useStoreData();
 
   const [searchParams, setSearchParams] = useSearchParams();
   const initialCategory = searchParams.get("category");
@@ -189,6 +194,15 @@ export function ShopPage() {
       {/* Light-Grey Product Catalogue Grid Section (#F5F5F5) */}
       <section className="bg-[#F5F5F5] py-12 text-[#111111] sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+          {dataError && (
+            <div
+              role="alert"
+              className="mb-6 border border-[#111111] bg-white p-4 text-xs text-[#111111]"
+            >
+              {dataError}
+            </div>
+          )}
+
           {loadingProducts ? (
             <div className="flex flex-col items-center justify-center py-20 text-[#555555]">
               <Loader2 className="h-7 w-7 animate-spin text-[#111111]" />

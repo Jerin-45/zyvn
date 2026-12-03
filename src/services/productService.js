@@ -13,6 +13,7 @@ import {
 import { db, isFirebaseConfigured } from "../firebase/config";
 import { deleteStorageImage } from "./storageService";
 import {
+  formatFirestoreError,
   sanitizeFirestoreData,
   withFirestoreTimeout,
 } from "./firestoreHelpers";
@@ -86,7 +87,8 @@ export function subscribePublishedProducts(onData, onError) {
       onData(items);
     },
     (err) => {
-      if (onError) onError(err);
+      console.error("[ZYVN Firestore] Published products sync error:", err?.code, err?.message, err);
+      if (onError) onError(formatFirestoreError(err, "load published products"));
     }
   );
 }
@@ -104,7 +106,8 @@ export function subscribeAllProducts(onData, onError) {
       onData(items);
     },
     (err) => {
-      if (onError) onError(err);
+      console.error("[ZYVN Firestore] All products sync error:", err?.code, err?.message, err);
+      if (onError) onError(formatFirestoreError(err, "load products"));
     }
   );
 }

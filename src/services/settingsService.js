@@ -1,7 +1,11 @@
 import { doc, onSnapshot, serverTimestamp, setDoc } from "firebase/firestore";
 import { db, isFirebaseConfigured } from "../firebase/config";
 import { siteConfig } from "../config/siteConfig";
-import { sanitizeFirestoreData, withFirestoreTimeout } from "./firestoreHelpers";
+import {
+  formatFirestoreError,
+  sanitizeFirestoreData,
+  withFirestoreTimeout,
+} from "./firestoreHelpers";
 
 const SETTINGS_COL = "settings";
 
@@ -46,7 +50,8 @@ export function subscribePublicSettings(onData, onError) {
       });
     },
     (err) => {
-      if (onError) onError(err);
+      console.error("[ZYVN Firestore] Public settings sync error:", err?.code, err?.message, err);
+      if (onError) onError(formatFirestoreError(err, "load public settings"));
     }
   );
 }
@@ -70,7 +75,8 @@ export function subscribeAdminSettings(onData, onError) {
       });
     },
     (err) => {
-      if (onError) onError(err);
+      console.error("[ZYVN Firestore] Admin settings sync error:", err?.code, err?.message, err);
+      if (onError) onError(formatFirestoreError(err, "load admin settings"));
     }
   );
 }

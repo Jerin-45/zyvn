@@ -57,15 +57,12 @@ export function AdminDashboardPage() {
     const unsubProducts = subscribeAllProducts(
       (items) => {
         setProducts(items);
+        setError("");
         loadedProducts = true;
         markLoaded();
       },
       (err) => {
-        setError(
-          err?.code === "permission-denied"
-            ? `Permission denied by Firestore rules. Create /admins/${user?.uid} with { active: true } in Firestore and publish firebase/firestore.rules.`
-            : err?.message || "Failed to load products from Firestore."
-        );
+        setError(err?.message || "Failed to load products from Firestore.");
         loadedProducts = true;
         markLoaded();
       }
@@ -78,11 +75,7 @@ export function AdminDashboardPage() {
         markLoaded();
       },
       (err) => {
-        setError(
-          err?.code === "permission-denied"
-            ? `Permission denied by Firestore rules. Create /admins/${user?.uid} with { active: true } in Firestore and publish firebase/firestore.rules.`
-            : err?.message || "Failed to load offers from Firestore."
-        );
+        setError(err?.message || "Failed to load offers from Firestore.");
         loadedOffers = true;
         markLoaded();
       }

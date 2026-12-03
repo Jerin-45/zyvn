@@ -66,6 +66,7 @@ export function AdminProductsPage() {
     const unsubProducts = subscribeAllProducts(
       (items) => {
         setProducts(items);
+        setError("");
         setLoading(false);
       },
       (err) => {

@@ -12,7 +12,11 @@ import {
 } from "firebase/firestore";
 import { db, isFirebaseConfigured } from "../firebase/config";
 import { deleteStorageImage } from "./storageService";
-import { sanitizeFirestoreData, withFirestoreTimeout } from "./firestoreHelpers";
+import {
+  formatFirestoreError,
+  sanitizeFirestoreData,
+  withFirestoreTimeout,
+} from "./firestoreHelpers";
 
 const OFFERS_COL = "offers";
 
@@ -117,7 +121,8 @@ export function subscribePublicOffers(onData, onError) {
       onData(validOffers);
     },
     (err) => {
-      if (onError) onError(err);
+      console.error("[ZYVN Firestore] Public offers sync error:", err?.code, err?.message, err);
+      if (onError) onError(formatFirestoreError(err, "load active offers"));
     }
   );
 }
@@ -135,7 +140,8 @@ export function subscribeAllOffers(onData, onError) {
       onData(items);
     },
     (err) => {
-      if (onError) onError(err);
+      console.error("[ZYVN Firestore] All offers sync error:", err?.code, err?.message, err);
+      if (onError) onError(formatFirestoreError(err, "load offers"));
     }
   );
 }

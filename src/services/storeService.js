@@ -8,7 +8,11 @@ import {
   setDoc,
 } from "firebase/firestore";
 import { db, isFirebaseConfigured } from "../firebase/config";
-import { sanitizeFirestoreData, withFirestoreTimeout } from "./firestoreHelpers";
+import {
+  formatFirestoreError,
+  sanitizeFirestoreData,
+  withFirestoreTimeout,
+} from "./firestoreHelpers";
 
 const STORES_COL = "stores";
 
@@ -68,7 +72,8 @@ export function subscribeStores(onData, onError) {
       onData(items);
     },
     (err) => {
-      if (onError) onError(err);
+      console.error("[ZYVN Firestore] Stores sync error:", err?.code, err?.message, err);
+      if (onError) onError(formatFirestoreError(err, "load stores"));
     }
   );
 }

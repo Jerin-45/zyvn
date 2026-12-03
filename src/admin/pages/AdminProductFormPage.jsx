@@ -271,6 +271,7 @@ export function AdminProductFormPage() {
         });
       }
     } catch (err) {
+      console.error("[ZYVN Firestore] Failed to save product:", err);
       setError(err?.message || "Failed to save product. Please try again.");
     } finally {
       setSaving(false);

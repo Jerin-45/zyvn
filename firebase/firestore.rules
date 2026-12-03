@@ -33,7 +33,8 @@ service cloud.firestore {
     // Public visitors can only read published products.
     // Admins can read all products (including drafts/unpublished) and write.
     match /products/{productId} {
-      allow read: if (resource != null && resource.data.status == 'published') || isAdmin();
+      allow get: if (resource != null && resource.data.status == 'published') || isAdmin();
+      allow list: if resource.data.status == 'published' || isAdmin();
       allow create, update, delete: if isAdmin();
     }
 
@@ -49,7 +50,8 @@ service cloud.firestore {
     // (draft, scheduled, inactive, and expired offers are blocked publicly).
     // Public UI additionally validates startDate and expiryDate windows.
     match /offers/{offerId} {
-      allow read: if (resource != null && resource.data.status == 'active') || isAdmin();
+      allow get: if (resource != null && resource.data.status == 'active') || isAdmin();
+      allow list: if resource.data.status == 'active' || isAdmin();
       allow create, update, delete: if isAdmin();
     }
 
