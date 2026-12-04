@@ -1,5 +1,6 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { HashRouter, Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { Loader2 } from "lucide-react";
 import { AuthProvider } from "./context/AuthContext";
 import { StoreDataProvider } from "./context/StoreDataContext";
 import { CartProvider } from "./context/CartContext";
@@ -17,14 +18,80 @@ import { LegalPage } from "./pages/LegalPage";
 import { ProtectedAdminRoute } from "./admin/components/ProtectedAdminRoute";
 import { AdminLayout } from "./admin/components/AdminLayout";
 import { AdminLoginPage } from "./admin/pages/AdminLoginPage";
-import { AdminDashboardPage } from "./admin/pages/AdminDashboardPage";
-import { AdminProductsPage } from "./admin/pages/AdminProductsPage";
-import { AdminProductFormPage } from "./admin/pages/AdminProductFormPage";
-import { AdminCategoriesPage } from "./admin/pages/AdminCategoriesPage";
-import { AdminOffersPage } from "./admin/pages/AdminOffersPage";
-import { AdminStoresPage } from "./admin/pages/AdminStoresPage";
-import { AdminWhatsAppPage } from "./admin/pages/AdminWhatsAppPage";
-import { AdminSettingsPage } from "./admin/pages/AdminSettingsPage";
+
+const AdminDashboardPage = lazy(() =>
+  import("./admin/pages/AdminDashboardPage").then((m) => ({
+    default: m.AdminDashboardPage,
+  }))
+);
+const AdminProductsPage = lazy(() =>
+  import("./admin/pages/AdminProductsPage").then((m) => ({
+    default: m.AdminProductsPage,
+  }))
+);
+const AdminProductFormPage = lazy(() =>
+  import("./admin/pages/AdminProductFormPage").then((m) => ({
+    default: m.AdminProductFormPage,
+  }))
+);
+const AdminRecordSalePage = lazy(() =>
+  import("./admin/pages/AdminRecordSalePage").then((m) => ({
+    default: m.AdminRecordSalePage,
+  }))
+);
+const AdminSalesHistoryPage = lazy(() =>
+  import("./admin/pages/AdminSalesHistoryPage").then((m) => ({
+    default: m.AdminSalesHistoryPage,
+  }))
+);
+const AdminExpensesPage = lazy(() =>
+  import("./admin/pages/AdminExpensesPage").then((m) => ({
+    default: m.AdminExpensesPage,
+  }))
+);
+const AdminInventoryPage = lazy(() =>
+  import("./admin/pages/AdminInventoryPage").then((m) => ({
+    default: m.AdminInventoryPage,
+  }))
+);
+const AdminReportsPage = lazy(() =>
+  import("./admin/pages/AdminReportsPage").then((m) => ({
+    default: m.AdminReportsPage,
+  }))
+);
+const AdminCategoriesPage = lazy(() =>
+  import("./admin/pages/AdminCategoriesPage").then((m) => ({
+    default: m.AdminCategoriesPage,
+  }))
+);
+const AdminOffersPage = lazy(() =>
+  import("./admin/pages/AdminOffersPage").then((m) => ({
+    default: m.AdminOffersPage,
+  }))
+);
+const AdminStoresPage = lazy(() =>
+  import("./admin/pages/AdminStoresPage").then((m) => ({
+    default: m.AdminStoresPage,
+  }))
+);
+const AdminWhatsAppPage = lazy(() =>
+  import("./admin/pages/AdminWhatsAppPage").then((m) => ({
+    default: m.AdminWhatsAppPage,
+  }))
+);
+const AdminSettingsPage = lazy(() =>
+  import("./admin/pages/AdminSettingsPage").then((m) => ({
+    default: m.AdminSettingsPage,
+  }))
+);
+
+function AdminLoadingFallback() {
+  return (
+    <div className="flex min-h-[45vh] items-center justify-center">
+      <Loader2 className="h-6 w-6 animate-spin text-[#111111]" />
+    </div>
+  );
+}
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -88,15 +155,118 @@ export function App() {
                 }
               >
                 <Route index element={<Navigate to="/admin/dashboard" replace />} />
-                <Route path="dashboard" element={<AdminDashboardPage />} />
-                <Route path="products" element={<AdminProductsPage />} />
-                <Route path="products/new" element={<AdminProductFormPage />} />
-                <Route path="products/:id/edit" element={<AdminProductFormPage />} />
-                <Route path="categories" element={<AdminCategoriesPage />} />
-                <Route path="offers" element={<AdminOffersPage />} />
-                <Route path="stores" element={<AdminStoresPage />} />
-                <Route path="whatsapp" element={<AdminWhatsAppPage />} />
-                <Route path="settings" element={<AdminSettingsPage />} />
+                <Route
+                  path="dashboard"
+                  element={
+                    <Suspense fallback={<AdminLoadingFallback />}>
+                      <AdminDashboardPage />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="sales"
+                  element={
+                    <Suspense fallback={<AdminLoadingFallback />}>
+                      <AdminSalesHistoryPage />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="sales/new"
+                  element={
+                    <Suspense fallback={<AdminLoadingFallback />}>
+                      <AdminRecordSalePage />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="products"
+                  element={
+                    <Suspense fallback={<AdminLoadingFallback />}>
+                      <AdminProductsPage />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="products/new"
+                  element={
+                    <Suspense fallback={<AdminLoadingFallback />}>
+                      <AdminProductFormPage />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="products/:id/edit"
+                  element={
+                    <Suspense fallback={<AdminLoadingFallback />}>
+                      <AdminProductFormPage />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="inventory"
+                  element={
+                    <Suspense fallback={<AdminLoadingFallback />}>
+                      <AdminInventoryPage />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="expenses"
+                  element={
+                    <Suspense fallback={<AdminLoadingFallback />}>
+                      <AdminExpensesPage />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="reports"
+                  element={
+                    <Suspense fallback={<AdminLoadingFallback />}>
+                      <AdminReportsPage />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="categories"
+                  element={
+                    <Suspense fallback={<AdminLoadingFallback />}>
+                      <AdminCategoriesPage />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="offers"
+                  element={
+                    <Suspense fallback={<AdminLoadingFallback />}>
+                      <AdminOffersPage />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="stores"
+                  element={
+                    <Suspense fallback={<AdminLoadingFallback />}>
+                      <AdminStoresPage />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="whatsapp"
+                  element={
+                    <Suspense fallback={<AdminLoadingFallback />}>
+                      <AdminWhatsAppPage />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="settings"
+                  element={
+                    <Suspense fallback={<AdminLoadingFallback />}>
+                      <AdminSettingsPage />
+                    </Suspense>
+                  }
+                />
               </Route>
             </Routes>
           </HashRouter>

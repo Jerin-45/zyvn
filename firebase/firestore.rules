@@ -74,6 +74,43 @@ service cloud.firestore {
       allow read, write: if isAdmin();
     }
 
+    // Confidential product purchase costs & expected margins:
+    // Strictly restricted to authorized administrators; never exposed publicly.
+    match /productCosts/{productId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Confirmed sales & customer returns ledger:
+    // Strictly administrator-only.
+    match /sales/{saleId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Business operating expenses ledger:
+    // Strictly administrator-only.
+    match /expenses/{expenseId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Store & size stock movement ledger:
+    // Strictly administrator-only.
+    match /inventoryMovements/{movementId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Immutable audit trail for sales, returns, stock & cost mutations:
+    // Strictly administrator-only (no client deletes).
+    match /auditLogs/{logId} {
+      allow read, create: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    // Atomic invoice sequence counters:
+    // Strictly administrator-only.
+    match /counters/{counterId} {
+      allow read, write: if isAdmin();
+    }
+
     // Deny everything else by default
     match /{document=**} {
       allow read, write: if false;

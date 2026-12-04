@@ -17,31 +17,22 @@ import {
   sanitizeFirestoreData,
   withFirestoreTimeout,
 } from "./firestoreHelpers";
+import {
+  normalizeProductSizesWithStores,
+  summarizeStoreStock,
+} from "./stockMath";
 
 const PRODUCTS_COL = "products";
 
 function normalizeProductDoc(snap) {
   const data = snap.data() || {};
-  const sizes = Array.isArray(data.sizes)
-    ? data.sizes.map((entry) => {
-        const label = String(entry?.label || entry?.size || "").trim();
-        const stock =
-          typeof entry?.stock === "number" && entry.stock >= 0 ? entry.stock : 0;
-        const available =
-          entry?.available === false ? false : stock > 0 || entry?.stock === undefined;
-        return {
-          label,
-          size: label,
-          stock,
-          available,
-        };
-      })
-    : [];
-
+  const sizes = normalizeProductSizesWithStores(data.sizes);
   const totalStock = sizes.reduce((sum, s) => sum + (Number(s.stock) || 0), 0);
+  const storeStockSummary = summarizeStoreStock(sizes);
 
   return {
     id: snap.id,
+    sku: data.sku || "",
     name: data.name || "",
     category: data.category || "Other Footwear",
     description: data.description || "",
@@ -54,6 +45,7 @@ function normalizeProductDoc(snap) {
     imagePaths: Array.isArray(data.imagePaths) ? data.imagePaths : [],
     sizes,
     totalStock,
+    storeStockSummary,
     status: data.status || "draft",
     available: data.status === "published",
     featured: Boolean(data.featured),
@@ -132,22 +124,9 @@ export function allocateProductId() {
 }
 
 function buildProductPayload(input) {
-  const sizes = Array.isArray(input.sizes)
-    ? input.sizes
-        .filter((s) => String(s?.label || s?.size || "").trim())
-        .map((s) => {
-          const label = String(s.label || s.size).trim();
-          const stock = Math.max(0, Math.floor(Number(s.stock) || 0));
-          return {
-            size: label,
-            label,
-            stock,
-            available: stock > 0 && s.available !== false,
-          };
-        })
-    : [];
-
+  const sizes = normalizeProductSizesWithStores(input.sizes);
   const totalStock = sizes.reduce((sum, s) => sum + s.stock, 0);
+  const storeStockSummary = summarizeStoreStock(sizes);
   const numericPrice = Number(input.price);
   const price = Number.isFinite(numericPrice) && numericPrice >= 0 ? numericPrice : 0;
 
@@ -164,7 +143,9 @@ function buildProductPayload(input) {
     ? input.imagePaths.map((p) => (typeof p === "string" ? p : ""))
     : [];
 
+  // Confidential fields (purchase cost, profit margin) are NEVER stored on `products`.
   return sanitizeFirestoreData({
+    sku: String(input.sku || "").trim().toUpperCase(),
     name: String(input.name || "").trim(),
     category: String(input.category || "Other Footwear").trim(),
     description: String(input.description || "").trim(),
@@ -174,6 +155,7 @@ function buildProductPayload(input) {
     imagePaths: cleanPaths,
     sizes,
     totalStock,
+    storeStockSummary,
     status: ["published", "draft", "unpublished"].includes(input.status)
       ? input.status
       : "draft",

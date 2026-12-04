@@ -16,14 +16,24 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   MoreHorizontal,
+  Receipt,
+  History,
+  Boxes,
+  Wallet,
+  FileBarChart,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { BrandLogo } from "../../components/BrandLogo";
 
 const ADMIN_NAV = [
   { label: "Dashboard", to: "/admin/dashboard", icon: LayoutDashboard },
-  { label: "Products", to: "/admin/products", icon: Package },
+  { label: "Record Sale", to: "/admin/sales/new", icon: Receipt },
+  { label: "Sales History", to: "/admin/sales", icon: History, end: true },
+  { label: "Products", to: "/admin/products", icon: Package, end: true },
   { label: "Add Product", to: "/admin/products/new", icon: PlusSquare },
+  { label: "Inventory", to: "/admin/inventory", icon: Boxes },
+  { label: "Expenses", to: "/admin/expenses", icon: Wallet },
+  { label: "Reports", to: "/admin/reports", icon: FileBarChart },
   { label: "Categories", to: "/admin/categories", icon: FolderTree },
   { label: "Offers", to: "/admin/offers", icon: Tag },
   { label: "Store Management", to: "/admin/stores", icon: Store },
@@ -33,8 +43,8 @@ const ADMIN_NAV = [
 
 const MOBILE_ADMIN_TABS = [
   { label: "Dashboard", to: "/admin/dashboard", icon: LayoutDashboard },
+  { label: "Record Sale", to: "/admin/sales/new", icon: Receipt },
   { label: "Products", to: "/admin/products", icon: Package, end: true },
-  { label: "Add Product", to: "/admin/products/new", icon: PlusSquare },
 ];
 
 export function AdminLayout() {
@@ -118,7 +128,7 @@ export function AdminLayout() {
                 <NavLink
                   key={item.to}
                   to={item.to}
-                  end={item.to === "/admin/products"}
+                  end={Boolean(item.end)}
                   onClick={() => setSidebarOpen(false)}
                   title={isCollapsed ? item.label : undefined}
                   className={({ isActive }) =>
